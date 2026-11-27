@@ -57,6 +57,35 @@ ticket to `released vX.YY`.
 
 ## Unreleased
 
+## v3.12 (2026-11-27)
+
+Minor. UI is worked on where it lives: a popup in its prefab, a screen in its scene, checked in Edit Mode without
+starting the game. Play Mode is the last step of a long audit.
+
+**Added**
+- `Tools/ui-check.mjs` and `Assets/Editor/PlayMode/UiPrefabCheck.cs`: `node Tools/ui-check.mjs "Popup Shop" "Main UI"`
+  (or `--all`: every `Popup*` prefab and enabled build scene) draws each prefab or scene canvas on a fixed screen
+  (`--size`, default 1280x720) in a preview scene, scaled as the game's Canvas Scaler would, saves `<name>.png`
+  and runs the layout audit on it; `--show`/`--hide` for panels. Runs in the open Editor, or Unity in batch mode
+  when no Editor has the project open. Nothing is saved. Exit 1 on any fault.
+
+**Changed**
+- `CLAUDE.md`: new item "UI is scenes, then popups; work on it there": a UI change is made and checked in the
+  prefab or scene of that UI, never by playing through the game. "Play Mode": for UI it is the last step of a long
+  audit (whole-game UI pass, release check, looks that need game state), after `ui-check` passes.
+- `UiAudit.cs`: `Run(root, screen)` and `Collect(root, screen)` audit one object tree on a given screen size;
+  `ProjectSettings/UiAudit.json` takes `referenceResolution` and `screenMatch` for `ui-check`.
+- `UIPopupStandard.md`: section 6 "Layout audit" row and section 7 checklist use `ui-check` on the prefab.
+- Skills: `ui-demo` step 5 builds in the prefab or scene and compares the `ui-check` PNG with the demo;
+  `run-goal` checks UI items with `ui-check`; `ui-resolution-check` runs `ui-check --all --size` per size first.
+
+**Port** (in the game's own session, when the user asks)
+1. `bash ../sync-template.sh <Game>` (copies the tool, the Editor scripts, the docs and the skills).
+2. In the game's `CLAUDE.md`, add the template's item "UI is scenes, then popups; work on it there" before "Play
+   Mode", and the template's "For UI, Play Mode is the last step of a long audit only ..." sentence in "Play Mode".
+3. Run `node Tools/ui-check.mjs --all` once; if the scale it prints is wrong (its Canvas Scaler is not in the first
+   build scene), set `referenceResolution` and `screenMatch` in `ProjectSettings/UiAudit.json`.
+
 ## v3.11 (2026-11-20)
 
 Minor. A UI demo step before a screen is built: SVG mockup, two demos (Claude and AGY), then the parts.

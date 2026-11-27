@@ -47,7 +47,9 @@ Request: <the user's words, verbatim>
 ## 2. Work loop
 For the first open item:
 1. Do it. Read only what the item needs (Grep, section reads); do not re-read files you already have.
-2. Run its check once. Visual items: Play Mode screenshot with `node Tools/playmode.mjs --out production/reports/<goal-slug>
+2. Run its check once. UI items: `node Tools/ui-check.mjs --out production/reports/<goal-slug> "<prefab or scene>"...`
+   on the prefabs and scenes the item touched (`CLAUDE.md`, "UI is scenes, then popups"). Other visual items, and a
+   UI goal's last item: Play Mode screenshot with `node Tools/playmode.mjs --out production/reports/<goal-slug>
    <name>=<step>...` (`CLAUDE.md`, "Play Mode"; one run visits every screen the item needs).
 3. Pass: tick it `- [x] <item> — evidence: <result or path>`, commit (`feat|fix|...: <item>`, body
    `Goal: <title>`), add a Log line, and with a `Tracker:` line `task.progress taskId=<id> check=<n>
