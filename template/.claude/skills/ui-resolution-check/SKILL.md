@@ -23,6 +23,10 @@ Unless the user names others:
 | `9x16` | 1080x1920 | phones, only if the game supports portrait or mobile |
 
 ## 2. Run
+0. First, for each size, the popups and scene screens without starting the game: `node Tools/ui-check.mjs --all
+   --size <WxH> --out production/qa/resolution-<date>/<size name>/prefabs` (`--show <panel>` runs for panels of a
+   scene). It finds most faults in seconds. The Play Mode run below then covers only what needs the running game
+   (text set by code, a screen reached by play, the popups' fit to the safe area).
 1. List the screens to visit (title, home, every popup, gameplay HUD, results) and how to reach each one with
    `Tools/playmode.mjs` steps (`click:`, `show:`, `scene:`, `eval:`). Write them once to
    `production/qa/resolution-steps.txt`, one step per line, each screen step named (`home=snap`, `shop=click:Btn Shop`).

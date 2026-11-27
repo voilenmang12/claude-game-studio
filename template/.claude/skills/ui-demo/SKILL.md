@@ -80,9 +80,13 @@ that element; redo a piece that does not match, up to three times, then list it 
 piece in `design/asset-ledger.csv`.
 
 ## 5. Build and compare
-Import the parts (`UIPrompting.md`, section 9), build the screen in Unity, and run Play Mode with an audit
-(`node Tools/playmode.mjs "<screen>=audit"`, `CLAUDE.md`, "Play Mode"). Put the Play Mode screenshot next to
-the chosen demo's PNG and fix what differs (layout, colors, sizes) until it matches or the difference is listed.
+Import the parts (`UIPrompting.md`, section 9) and build the screen where it lives (`CLAUDE.md`, "UI is scenes,
+then popups"): a popup as its own prefab, a screen in its scene's Canvas. Check it in Edit Mode, without starting
+the game: `node Tools/ui-check.mjs "<Popup Name>" --out production/ui/<screen>/demo` (a scene: its name, with
+`--show <panel>` when the screen is one panel of it). Put its PNG next to the chosen demo's PNG and fix what differs
+(layout, colors, sizes) in the prefab or scene until the audit passes and it matches, or the difference is listed.
+Play Mode (`node Tools/playmode.mjs "<screen>=audit"`) only when the look depends on the running game (text set by
+code, the open animation), once, at the end.
 
 ## Report
 The task report (`.claude/docs/task-report.md`, in the user's language): the mockup, both demos (or which was

@@ -48,7 +48,16 @@ namespace GameStudio.Editor
             public string badgeSuffix = "Badge";
             /// <summary>Name prefixes of images that are never a frame (progress bars, fills).</summary>
             public string[] notFrames = { "Bar", "Fill" };
+            /// <summary>UiPrefabCheck: the Canvas Scaler's reference resolution, "900x1600". Empty: read from the first
+            /// enabled build scene's Canvas Scaler.</summary>
+            public string referenceResolution = "";
+            /// <summary>UiPrefabCheck: how the canvas scales, "expand", "shrink" or a width-height match from 0 to 1.
+            /// Empty: read from the same Canvas Scaler.</summary>
+            public string screenMatch = "";
         }
+
+        /// <summary>The settings as read from <c>ProjectSettings/UiAudit.json</c>.</summary>
+        public static Settings LoadedSettings() { LoadSettings(); return cfg; }
 
         static readonly string[] DefaultDecor =
             { "Shadow", "Halo", "Glow", "Pointer", "Veil", "Backdrop", "Background", "Sky", "Cloud", "Black Panel", "Blocker", "Dim" };
@@ -75,9 +84,14 @@ namespace GameStudio.Editor
         /// <summary>Audits every active canvas. First line "OK (N graphics, no layout faults)", "N fault(s)", or
         /// "NOT ASSESSED ..." when nothing on screen could be measured; then one line per fault, then notes (things
         /// that are fine by design).</summary>
-        public static string Run()
+        public static string Run() => Run(null, null);
+
+        /// <summary>Audits only the graphics under <paramref name="root"/> (all active canvases when null), measured on a
+        /// screen of <paramref name="screen"/> (Screen.width x Screen.height when null). UiPrefabCheck calls it in Edit
+        /// Mode on a prefab or a scene drawn into a render texture.</summary>
+        public static string Run(Transform root, Rect? screen)
         {
-            var faults = Collect();
+            var faults = Collect(root, screen);
             if (Measured == 0)
                 return "NOT ASSESSED: no visible uGUI graphic on screen (UI Toolkit screens are not audited; is the screen open?)";
             var n = notes.Distinct().ToList();
@@ -141,14 +155,19 @@ namespace GameStudio.Editor
         }
 
         /// <summary>The faults on screen now, one line each.</summary>
-        public static List<string> Collect()
+        public static List<string> Collect() => Collect(null, null);
+
+        /// <summary>The faults under <paramref name="root"/> (everything when null) on a screen of the given size.</summary>
+        public static List<string> Collect(Transform root, Rect? screenRect)
         {
             var faults = new List<string>();
             notes.Clear();
             LoadSettings();
-            var screen = new Rect(0, 0, Screen.width, Screen.height);
+            var screen = screenRect ?? new Rect(0, 0, Screen.width, Screen.height);
             var boxes = new List<Box>();
-            foreach (var g in Object.FindObjectsByType<Graphic>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+            var graphics = root != null ? root.GetComponentsInChildren<Graphic>(false)
+                : Object.FindObjectsByType<Graphic>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+            foreach (var g in graphics)
             {
                 if (!Visible(g)) continue;
                 var r = ScreenRect(g);

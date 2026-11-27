@@ -103,12 +103,25 @@ The studio's own rules for every game (platform, build, SDKs, plugins). They com
 - Code root is `Assets/`; there is no `src/`. Tests go in `Assets/Tests/EditMode/` and `Assets/Tests/PlayMode/`.
 - The Unity CLI drives the open Editor. Pass `--project-path` when more than one Editor is open. Editor-side helper
   scripts live in `AgentScripts/` and run with `unity command run_script`.
+- **UI is scenes, then popups; work on it there.** Each screen (Home, Gameplay HUD) lives in its scene's Canvas; each
+  feature is a popup prefab of its own, reused wherever it opens (`Assets/Integration/UIPopupStandard.md`). A UI
+  change is made in the prefab or scene of that UI only: open it, edit, save; never play through the game to reach
+  it, and never fix a popup's look in the scene that opens it. Check it the same way, in Edit Mode:
+  `node Tools/ui-check.mjs "Popup Shop"` (a prefab or scene name or path; `--all` for every `Popup*` prefab and
+  build scene; `--show <panel>` for a panel of a scene) draws it on the standard 16:9 screen without starting the
+  game, saves `<name>.png` and runs the layout audit (text cut or wrapped, pieces off screen, outside or on the rim of
+  their frame, overlaps). It runs in the open Editor, or in batch mode when none has the project open. Run it on
+  every prefab and scene a UI task touches, and fix until it passes. A new popup is a new prefab built to the
+  standard, not a panel added to a scene.
 - **Play Mode.** Claude runs it with `node Tools/playmode.mjs`, one command per check: it refreshes and recompiles,
   enters Play Mode once from the first build scene, confirms frames advance, runs the steps (`click:<button name,
   path or @label>`, `show:`/`hide:` a panel, `scene:`, `waitfor:`, `wait:`, `eval:<C#>`), saves `<name>.png`
   after each step written `<name>=<step>`, stops, and prints one line per step with the image and any console
   errors. `audit` (`"shop-audit=audit"`) measures the UI on screen and fails on layout faults (text cut or wrapped,
-  pieces off screen, outside or on the rim of their frame, overlaps): run it on every screen a UI task touches. Example: `node Tools/playmode.mjs home=snap "shop=click:Btn Shop" "click:Btn Back"`; `list` shows the
+  pieces off screen, outside or on the rim of their frame, overlaps). For UI, Play Mode is the last step of a long
+  audit only (a UI pass over the whole game, a release check, a look that needs game state or code: text filled at
+  runtime, the open animation, the popup's fit to the safe area), after `ui-check` passes; not the check of each
+  UI change. Example: `node Tools/playmode.mjs home=snap "shop=click:Btn Shop" "click:Btn Back"`; `list` shows the
   buttons on screen; `--out production/qa/evidence/<story>` for screenshots a story keeps; `--keep` then
   `--no-compile` reuses one Play Mode session across runs; `node Tools/playmode.mjs --help` for the rest. Never
   write your own ev/click/snap/restart helpers; a game-only step (start a level, grant gold) is a static method in
