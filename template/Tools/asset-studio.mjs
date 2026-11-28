@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Client for Codex Asset Studio (https://github.com/voilenmang12/codex-asset-studio), API v1 (tested with 1.9.0).
+// Client for Codex Asset Studio (https://github.com/voilenmang12/codex-asset-studio), API v2 (tested with 2.0.0).
 // ASSET_STUDIO_API sets its URL, ASSET_STUDIO_DIR its repo folder (only used in error hints);
 // without them, assetStudioApi and assetStudioDir in the workspace's local/studio.config.json.
 // Submit jobs and read the worker's PNG path. `pull` is an optional local copy into Assets/Art/ (pixel)
@@ -7,7 +7,8 @@
 //
 //   node Tools/asset-studio.mjs caps
 //   node Tools/asset-studio.mjs init
-//   node Tools/asset-studio.mjs submit --name Items/iron_sword --type item --view "front view" --asset "Common iron sword, grip at the bottom, tip pointing straight up" [--rarity common] [--size 32]
+//   node Tools/asset-studio.mjs submit --name Items/iron_sword --type item --view "front view" --asset "Common iron sword, grip at the bottom, tip pointing straight up" [--rarity common] [--size-hint 32] [--margin 10]
+//     Pixel sprites have no fixed size: the PNG takes the pixel grid detected in the F1 plus --margin percent per side.
 //   node Tools/asset-studio.mjs submit --name UI/Panels/panel_modal --type ui_9_slice --size 64 --border 16 --colors 8 --view "flat front view" --asset "..."   (UI: Assets/Integration/UIPrompting.md)
 //   node Tools/asset-studio.mjs submit --pipeline raster --name Backgrounds/bg_menu --width 1600 --height 900 --background opaque --view "wide front view" --asset "..."
 //   Any submit: [--ref <job-id | path/to/file.png> | --no-ref] [--style "..."]. --pipeline defaults to "pipeline" in the config.
@@ -55,7 +56,7 @@ for (const [old, now] of [["PIXEL_ASSET_API", "ASSET_STUDIO_API"], ["PIXEL_ASSET
 if (existsSync(OLD_CONFIG_PATH)) fail(`Rename ${OLD_CONFIG_PATH} to ${CONFIG_PATH} (template v2.04: git mv).`);
 const API = process.env.ASSET_STUDIO_API || STUDIO.assetStudioApi || "http://127.0.0.1:3941";
 const STUDIO_DIR = process.env.ASSET_STUDIO_DIR || STUDIO.assetStudioDir || "<codex-asset-studio>";
-const API_MAJOR = "1";
+const API_MAJOR = "2";
 // Unity import roots: PixelArtImporter owns Assets/Art/, RasterArtImporter owns Assets/ArtRaster/.
 const ART_ROOTS = { pixel: "Assets/Art", raster: "Assets/ArtRaster" };
 
@@ -147,10 +148,15 @@ async function submit(values) {
   if (!(pipeline in ART_ROOTS)) fail(`--pipeline must be pixel or raster: ${pipeline}`);
   const raster = pipeline === "raster";
   if (raster && values.colors) fail("--colors is for the pixel pipeline only.");
-  if (!raster && (values.width || values.height || values.background)) fail("--width, --height and --background are for the raster pipeline; pixel jobs use --size.");
+  if (!raster && (values.width || values.height || values.background)) fail("--width, --height and --background are for the raster pipeline.");
   // Asset Studio takes camera angle and orientation from the brief and has no default for them.
   if (!values.name || !values.asset || !values.view) fail("submit needs --name, --view (camera angle) and --asset (with facing or orientation).");
-  if (!raster && !values.type && !values.size) fail("submit needs --type or --size.");
+  const nineSlice = values.type === "ui_9_slice";
+  const pixelSprite = !raster && !nineSlice;
+  // API 2.0: a pixel sprite takes the pixel grid detected in the F1; --size-hint only guides the prompt.
+  if (pixelSprite && values.size) fail("Pixel sprites have no fixed size in API 2.0: drop --size (use --size-hint N to aim the prompt at an N-pixel grid).");
+  if (!pixelSprite && (values["size-hint"] || values.margin)) fail("--size-hint and --margin are for pixel sprites only.");
+  if (values.size && !nineSlice) fail("--size is for ui_9_slice jobs; raster jobs use --width/--height.");
   if (values.size && (values.width || values.height)) fail("Use --size or --width/--height, not both.");
   if (!/^[a-z0-9_]+(\/[a-z0-9_]+)*$/i.test(values.name)) fail(`--name must look like Items/iron_sword: ${values.name}`);
   const width = Number(values.width ?? values.size ?? NaN);
@@ -166,6 +172,8 @@ async function submit(values) {
     ...(values.background ? { background: values.background } : {}),
     ...(values.rarity ? { rarity: values.rarity } : {}),
     ...(Number.isFinite(width) ? { width, height } : {}),
+    ...(values["size-hint"] ? { size_hint: Number(values["size-hint"]) } : {}),
+    ...(values.margin ? { margin_percent: Number(values.margin) } : {}),
     ...(values.colors ? { color_groups: Number(values.colors) } : {}),
     ...(values.border ? { slice_border: Number(values.border) } : {}),
   };
@@ -176,8 +184,15 @@ async function submit(values) {
   const reference = readReference(values);
   const route = values.type === "ui_9_slice" ? "ui-9-slice" : "jobs";
   const job = await api("POST", `/v1/projects/${projectId}/${route}`, { request, ...(reference !== undefined ? { reference } : {}) });
-  console.log(`Queued ${job.id} (${pipeline} ${job.request.width}x${job.request.height}, rules ${job.rules_version ?? "?"}) -> ${request.asset_path}`);
+  console.log(`Queued ${job.id} (${pipeline} ${jobSize(job)}, rules ${job.rules_version ?? "?"}) -> ${request.asset_path}`);
   console.log(`GET ${API}/v1/jobs/${job.id}. When status is done, pull it: node Tools/asset-studio.mjs pull ${job.id}`);
+}
+
+// The job's size: the PNG's real size once done (export_size), else the requested grid, else "detected" for a
+// pixel sprite still in the queue.
+function jobSize(job) {
+  const size = job.export_size ?? (job.request.width !== undefined ? job.request : null);
+  return size ? `${size.width}x${size.height}` : "detected";
 }
 
 function ledgerText() {
@@ -190,7 +205,7 @@ async function status() {
   const ledger = ledgerText();
   for (const job of jobs) {
     const pulled = ledger.includes(job.id) ? "pulled" : "-";
-    console.log(`${job.id}  ${job.status.padEnd(10)}  ${pulled.padEnd(6)}  ${(job.request.pipeline ?? "pixel").padEnd(6)}  ${job.request.width}x${job.request.height}  ${(job.prompt_provider_used ?? job.prompt_model ?? "-").padEnd(16)}  ${job.export_path ?? assetPathFor(job.request) ?? "-"}${job.error ? `  ${job.error}` : ""}`);
+    console.log(`${job.id}  ${job.status.padEnd(10)}  ${pulled.padEnd(6)}  ${(job.request.pipeline ?? "pixel").padEnd(6)}  ${jobSize(job).padEnd(9)}  ${(job.prompt_provider_used ?? job.prompt_model ?? "-").padEnd(16)}  ${job.export_path ?? assetPathFor(job.request) ?? "-"}${job.error ? `  ${job.error}` : ""}`);
   }
   if (!jobs.length) console.log("No jobs.");
 }
@@ -230,7 +245,8 @@ async function pullJob(job, config, force) {
   if (alreadyPulled && targetExists && !force) return "up to date (already in the ledger)";
   const incoming = await jobPng(job);
   const [width, height] = pngSize(incoming);
-  if (width !== job.request.width || height !== job.request.height) throw new Error(`${assetPath} is ${width}x${height}, job grid is ${job.request.width}x${job.request.height}`);
+  const expected = job.export_size ?? (job.request.width !== undefined ? job.request : null);
+  if (expected && (width !== expected.width || height !== expected.height)) throw new Error(`${assetPath} is ${width}x${height}, the job says ${expected.width}x${expected.height}`);
   const sameContent = targetExists && readFileSync(target).equals(incoming);
   if (targetExists && !sameContent && !force) throw new Error(`${assetPath} already exists with other content; use --force to replace it`);
   if (!sameContent) {
@@ -285,7 +301,7 @@ const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
     name: { type: "string" }, asset: { type: "string" }, type: { type: "string" }, view: { type: "string" },
-    rarity: { type: "string" }, size: { type: "string" }, colors: { type: "string" }, border: { type: "string" }, all: { type: "boolean" }, force: { type: "boolean" },
+    rarity: { type: "string" }, size: { type: "string" }, "size-hint": { type: "string" }, margin: { type: "string" }, colors: { type: "string" }, border: { type: "string" }, all: { type: "boolean" }, force: { type: "boolean" },
     pipeline: { type: "string" }, width: { type: "string" }, height: { type: "string" }, background: { type: "string" },
     style: { type: "string" }, ref: { type: "string" }, "no-ref": { type: "boolean" },
     "prompt-provider": { type: "string" },

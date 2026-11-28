@@ -91,7 +91,8 @@ After confirmation:
    - `Last Docs Verified` → today's date
    - Re-evaluate and update the `Risk Level` and `Post-Cutoff Version Timeline`
      table if the new version falls beyond the LLM knowledge cutoff
-   - Add a `## Migration Notes — [old-version] → [new-version]` section
+   - Add a `## Migration Notes — [old-version] → [new-version]` section to
+     `release-history.md` (not `VERSION.md`, which every turn reads; create the file if missing)
      containing: migration guide URL, key breaking changes, deprecated APIs
      found in this project, and recommended migration order from the audit
 

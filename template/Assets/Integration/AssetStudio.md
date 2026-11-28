@@ -1,6 +1,6 @@
 # Generated assets: Codex Asset Studio
 
-Detailed assets in any art style (characters, items, icons, painted UI, backgrounds, animation sheets) come from
+Detailed assets in any art style (characters, items, icons, painted UI, backgrounds) come from
 [Codex Asset Studio](https://github.com/voilenmang12/codex-asset-studio), a separate repo: a local service that takes
 jobs over REST (default `http://127.0.0.1:3941`, `ASSET_STUDIO_API` to change it) and whose worker makes the image
 with Codex ImageGen. Set it up from the workspace with `/studio-setup` (`bash studio-setup.sh --asset-studio`,
@@ -29,12 +29,21 @@ drafted each job, and `pull` writes it in the ledger row.
 
 `Tools/asset-studio.mjs` is an optional CLI with the settings in `design/art/asset-studio-project.json`. `init`
 registers the project; `status` shows the PNG path; `pull <job-id>` copies the PNG into `Assets/Art/` and writes the
-ledger row; with a project token, which hides the worker's paths, it downloads the job's `artifacts.png` instead. `caps` prints the Asset Studio API version (this client uses API 1.x, tested with 1.9.0).
+ledger row; with a project token, which hides the worker's paths, it downloads the job's `artifacts.png` instead. `caps` prints the Asset Studio API version (this client uses API 2.x, tested with 2.0.0).
+
+**Static sprites only (API 2.0).** Asset Studio makes one static image per job; it has no animation sheets
+(`request.animation` is refused). Animate a generated sprite in Unity with tweens (scale, squash, bob, rotation,
+flash), or draw short frame animations by hand in Pixelorama (`PixelArt.md`).
 
 **Pixel art** is the default pipeline (`"pipeline": "pixel"`): grid recovery and palette, PNGs in `Assets/Art/`
-(`Assets/Integration/PixelArt.md` for the import rules).
+(`Assets/Integration/PixelArt.md` for the import rules). A pixel sprite has **no fixed size**: the PNG takes the
+pixel grid the worker detects in the image, cropped to the sprite, plus a clear margin (`--margin`, percent per side,
+default 10). `--size-hint N` only asks the prompt for about an N-pixel grid (16 to 512). Read the real size from the
+job's `export_size` (`status` and `pull` print it), then fit the sprite to its place: a UI Image keeps the sprite's
+aspect inside its RectTransform (`Preserve Aspect`), a scene object sets its scale from the game's pixels per unit.
+`--size` is only for `ui_9_slice` frames, which keep a fixed square grid.
 
-**Other styles (API 1.2):** add `--pipeline raster`, or set `"pipeline": "raster"` in
+**Other styles:** add `--pipeline raster`, or set `"pipeline": "raster"` in
 `design/art/asset-studio-project.json` for an all-raster game. Raster images can be rectangular (`--width`,
 `--height`, 8 to 2048 px), `--background opaque` for full-bleed images, `--style` for the material. `pull` copies into
 `Assets/ArtRaster/`, imported by `Assets/Editor/Art/RasterArtImporter.cs` (PPU 100, bilinear, compressed);
