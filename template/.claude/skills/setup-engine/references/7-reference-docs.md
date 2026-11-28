@@ -115,12 +115,17 @@ Wait for confirmation before writing any files.
 3. **Create the full reference directory**:
    ```
    docs/engine-reference/<engine>/
-   ├── VERSION.md              # Version pin + knowledge gap analysis
+   ├── VERSION.md              # Version pin + knowledge gap analysis (short: imported every turn)
+   ├── release-history.md      # Release dates, sources, timeline notes, migration notes
    ├── breaking-changes.md     # Version-by-version breaking changes
    ├── deprecated-apis.md      # "Don't use X → Use Y" tables
    ├── current-best-practices.md  # New practices since training cutoff
    └── modules/                # Per-subsystem references (create as needed)
    ```
+
+   `VERSION.md` is imported by `CLAUDE.md` and read on every turn: keep it to the pin table, the two gap
+   warnings and a one-line-per-version timeline. Release dates, source URLs, long notes and migration notes go in
+   `release-history.md`, read on demand.
 
 4. **Populate each file** using real data from the web searches, following
    the format established in existing reference docs. Every file must have

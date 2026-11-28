@@ -77,8 +77,9 @@ Lessons from the pilot, 2026-11-09 (a 32 px button with an 8 px border, and a 16
 
 ## 4. What Asset Studio can and cannot make
 
-Every output is a square PNG. Regular sprites keep a clear margin of 1/16 of the grid on each side. Frames use
-`asset_type: ui_9_slice`, which fills the whole grid with zero margin: only the stepped corner notches are clear. The worker
+A regular pixel sprite (icon, emblem) has no fixed size (API 2.0): the PNG is the detected pixel grid cropped to the
+sprite, plus a clear margin of `--margin` percent per side (default 10), and need not be square. Frames use
+`asset_type: ui_9_slice`, a fixed square grid that the art fills with zero margin: only the stepped corner notches are clear. The worker
 rejects a frame whose center or straight edges are not fully opaque.
 
 | Need | Rule |
@@ -89,26 +90,28 @@ rejects a frame whose center or straight edges are not fully opaque.
 | Logo or anything with words | Set the words in TextMesh Pro. Only a wordless emblem can be a job |
 | Dimmer, thin fill, divider | Flat Image with a palette color |
 | Pressed, hover, disabled state | Color Tint. Make art only if the shape changes |
-| Same style across jobs | The fixed style text in section 6, plus `--ref <job-id>` of an approved piece (Asset Studio API 1.2) |
+| Same style across jobs | The fixed style text in section 6, plus `--ref <job-id>` of an approved piece |
 | Magenta in a frame | Avoid colors near `#FF00FF`: the worker removes matte-colored areas connected to the image edge |
-| Non-square piece | Not supported. Stretch it with 9-slice or lay out several squares |
+| Non-square frame | Not supported. Stretch a square frame with 9-slice or lay out several squares |
 
 ## 5. Size, border and color by kind
 
-| Kind | `--size` | Border | `--colors` | Image type | Canvas size |
+| Kind | `--size` (frames) or `--size-hint` (icons) | Border | `--colors` | Image type | Canvas size |
 |---|---|---|---|---|---|
 | Panel, card, popup frame, bg | 64 | 12–16 | 5–8 | Sliced | Stretch |
 | Button | 32 | 8 | 4–6 | Sliced + Color Tint | Stretch |
 | Slot or cell frame | 32 | 8 | 4–6 | Sliced | Stretch |
 | Bar track | 32 | 8 | 3–4 | Sliced | Stretch |
 | Bar fill | None | None | None | Flat color, scaled or Filled | Stretch |
-| Small icon (stat, status) | 24 | None | 6–8 | Simple | size × S |
-| Main icon (currency, reward) | 32 | None | 8–12 | Simple | size × S |
-| Emblem or badge | 64 | None | 12–16 | Simple | size × S |
+| Small icon (stat, status) | hint 24 | None | 6–8 | Simple, Preserve Aspect | export size × S |
+| Main icon (currency, reward) | hint 32 | None | 8–12 | Simple, Preserve Aspect | export size × S |
+| Emblem or badge | hint 64 | None | 12–16 | Simple, Preserve Aspect | export size × S |
 
 - Frames: `--type ui_9_slice --size <32, 64 or 128> --border <px>`. The border applies to all four sides and is the job's `request.slice_border`.
-- Icons and emblems: omit `--type`. Usable art is the grid minus 2 × (grid / 16): 28 px at 32, 56 px at 64.
-- **Tested with real jobs:** icons at 32. **Not tested:** icons at 16, 24 and 64. Send one job at a new size before a batch.
+- Icons and emblems: omit `--type` and `--size`; `--size-hint` aims the prompt at a grid, the real size is the job's
+  `export_size` (detected grid plus the margin). Size the RectTransform from `export_size` × S, or keep a fixed
+  RectTransform with Preserve Aspect when icons of one row must line up.
+- Send one job before a batch of a new kind and check its `export_size`.
 
 ## 6. Writing the job
 
@@ -133,7 +136,7 @@ background scenes, and more than one object.
 
 ```bash
 node Tools/asset-studio.mjs submit --name UI/Panels/panel_modal --type ui_9_slice --size 64 --border 16 --colors 8 --view "flat front view" --asset "<UI_STYLE> <Frame block> Popup panel: light warm gray interior, a medium gray 3 pixel frame band."
-node Tools/asset-studio.mjs submit --name UI/Icons/icon_coin --size 32 --colors 10 --view "flat front view" --asset "<UI_STYLE> <Icon block> A gold coin with a star, facing the viewer."
+node Tools/asset-studio.mjs submit --name UI/Icons/icon_coin --size-hint 32 --colors 10 --view "flat front view" --asset "<UI_STYLE> <Icon block> A gold coin with a star, facing the viewer."
 ```
 
 Names: `UI/Panels/panel_*`, `UI/Buttons/button_*`, `UI/Slots/slot_*`, `UI/Bars/bar_*`, `UI/Icons/icon_*`, `UI/Emblems/emblem_*`.
