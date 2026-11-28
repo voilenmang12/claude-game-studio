@@ -53,9 +53,51 @@ ticket to `released vX.YY`.
 |---|---|---|---|---|
 | TR-CG01-001 | CG01 | Ignore `_to_delete/` in the standard .gitignore | released v2.01 | v2.01 |
 | TR-CG01-002 | CG01 | UI layout audit tool for Play Mode | released v3.01 | v3.01 |
-| TR-CG01-003 | CG01 | Asset Studio API 2.0 in `Tools/asset-studio.mjs` and the docs | open | Deferred by the user 2026-11-20, to do later. Checked: the server is API 2.0 (`pixel-v10`, refuses `request.animation`); the template client and `AssetStudio.md` still speak 1.x |
+| TR-CG01-003 | CG01 | Asset Studio API 2.0 in `Tools/asset-studio.mjs` and the docs | released v3.13 | v3.13 (accepted by the user 2026-11-28) |
+| TR-CG01-004 | CG01 | Slim the docs every game session loads on every turn | released v3.13 | v3.13 |
 
 ## Unreleased
+
+## v3.13 (2026-11-28)
+
+Minor. The Asset Studio client speaks API 2.0 (pixel sprites take the detected grid), and a game session loads
+about 11 KB less on every turn.
+
+**Added**
+- `.claude/docs/autonomy.md`: the full "Autonomy" and "Autonomous runs" rules moved out of `CLAUDE.md`, plus a new
+  "Session economy" section with the CG01 numbers (110k tokens at start, 250-360k a turn in a long session, Play Mode
+  runs of 45-160 s): a new session per task, batch edits before one Play Mode run, Sonnet or low effort for a session
+  that only waits, keep imported files short. (TR-CG01-004)
+- `docs/engine-reference/unity/release-history.md`: release dates, sources, timeline notes and the 2022 → 6.3
+  change list, moved out of `VERSION.md`. (TR-CG01-004)
+
+**Changed**
+- `Tools/asset-studio.mjs`: API 2.x. Pixel sprites send no size (`--size` refused for them); new `--size-hint`
+  and `--margin`; `--size` only for `ui_9_slice`; `submit`, `status` and `pull` print and check the job's
+  `export_size`; `caps` expects API 2.x. (TR-CG01-003)
+- `AssetStudio.md`: API 2.0, detected-size pixel sprites, static sprites only (animate with tweens or by hand in
+  Pixelorama). `UIPrompting.md`: icons use `--size-hint` and `export_size` × S with Preserve Aspect; frames
+  unchanged. (TR-CG01-003)
+- `CLAUDE.md`: "Autonomy" and "Autonomous runs" cut to a short form that always applies and points to
+  `.claude/docs/autonomy.md` (24.7 KB → 19.4 KB); "One task per session" and "Batch before Play Mode" added.
+  (TR-CG01-004)
+- `docs/engine-reference/unity/VERSION.md`: the pin, the two gap warnings and a one-line timeline (8.5 KB →
+  2.4 KB). `/setup-engine` (sections 7 and 11) keeps it short and writes migration notes to
+  `release-history.md`. (TR-CG01-004)
+
+**Port** (in the game's own session, when the user asks)
+1. `bash ../sync-template.sh <Game>` (copies the client, the docs, `autonomy.md`, `release-history.md`, the
+   setup-engine references).
+2. `VERSION.md`: if the game never changed its copy, take the template's. If it did (a re-pin), keep its table and
+   warnings in `VERSION.md` and move its dates, sources and migration notes to `release-history.md`.
+3. In the game's `CLAUDE.md`, replace "Autonomy" and "Autonomous runs" with the template's sections; keep any
+   game-specific lines the game added there.
+4. Pixel sprite jobs: drop `--size` from `asset-studio.mjs submit` calls and scripts (use `--size-hint`); size
+   sprites from the job's `export_size`.
+
+**Requests**
+- TR-CG01-003: Asset Studio API 2.0 (pixel sprites without a size, no animation).
+- TR-CG01-004: Slim the docs every game session loads on every turn.
 
 ## v3.12 (2026-11-27)
 
