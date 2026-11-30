@@ -30,6 +30,12 @@ Rules for every repo in the workspace. Claude follows them; the user decides any
   task, and later tasks can build on it), pushing `main` where the repo has a remote, and deleting the branch
   locally and on `origin`. A task is done only when the tree is clean, `main` matches `origin/main` and no task
   branch is left. A conflict Claude cannot resolve with confidence keeps its branch and goes to the user.
+- **Games: the managing chat merges, one Editor per game** (template v3.14, `template/CLAUDE.md`, "Autonomy"). In a
+  game, task sessions started by a managing chat (the session the user talks to) work on their branch in a git
+  worktree, never merge, and report; the managing chat reviews and merges with `node Tools/editor-lock.mjs merge`.
+  A session working alone merges its own task as above. The game's one Unity Editor runs on the main checkout only;
+  a task borrows it with `editor-lock.mjs acquire` (the main checkout switches to the task's branch) and gives it
+  back with `release`. A worktree is never opened in Unity.
 - Two exceptions (`template/CLAUDE.md`, "Autonomy"): a **small follow-up** in the same session goes on the task's
   branch while it is open (also in a worktree: never switch to `main` or commit it there first); work held by
   another open branch is left to that branch's session; only when the task is merged and no open branch touches

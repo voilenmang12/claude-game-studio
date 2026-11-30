@@ -111,7 +111,8 @@ Stages, each closed by the user: 0 idea (`concepts/BACKLOG.md`) → 1 brief → 
 - Trunk `main`; no force-push, no rewriting pushed history, no `--no-verify`. In every repo (workspace, `local/`,
   `local/project/`, games, concepts): one branch per task (`task/<slug>`), merged `--no-ff` into `main`, pushed and
   deleted locally and on `origin` at its end without asking (`template/CLAUDE.md`, "Autonomy"). No merged branch
-  and no finished worktree is left behind.
+  and no finished worktree is left behind. In a game, task sessions do not merge: the managing chat reviews and
+  merges, and the game's one Unity Editor is shared through `Tools/editor-lock.mjs` (`docs/git-rules.md`).
 - Conventional Commits, plus the fixed messages in `git-rules.md` (start, sync, request, release, GDD, name lock).
 
 ## The template

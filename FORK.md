@@ -40,6 +40,7 @@ requests, the concept kit's own documents, the pixel art and UI pipeline) is new
 | 3.00 | `CLAUDE.md` (template, `concept-kit/`) | small follow-ups stay in the session with no new branch; `try/<slug>` branches stay unmerged until the user keeps or drops them; a new session only for work that runs apart |
 | 2.60 | added: `.claude/hooks/goal-check.sh`, `goal-check.mjs`, `.claude/skills/run-goal/`, `.claude/docs/task-report.md` | autonomous goals with a deterministic Stop hook; illustrated task reports |
 | 3.13 | `CLAUDE.md` (template), `docs/engine-reference/unity/VERSION.md`, `setup-engine` sections 7 and 11 | "Autonomy" and "Autonomous runs" cut to a short form, full text in `.claude/docs/autonomy.md`; `VERSION.md` kept short, history in `release-history.md` |
+| 3.14 | `CLAUDE.md` (template), `.claude/docs/autonomy.md`, `Tools/playmode.mjs`, `Tools/ui-check.mjs` | one Unity Editor per game shared through `Tools/editor-lock.mjs`; task sessions report and the managing chat merges |
 
 ## Upstream files changed in `template/`
 
