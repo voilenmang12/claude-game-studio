@@ -97,11 +97,12 @@ The studio's own rules for every game (platform, build, SDKs, plugins). They com
 - **Git.** This repo is the game's own, private GitHub repo (`origin`). Follow the workspace's
   `docs/git-rules.md`: trunk `main`, Conventional Commits with the story ID, the fixed messages (`chore: sync
   template vX.YY`, `docs: template request TR-...`), no force-push, no `--no-verify`, nothing generated or
-  secret; one branch per task, merged into `main` with `--no-ff`, pushed and deleted at its end (Autonomy). The concept's design (`design/game-brief.md`,
+  secret; one branch per task, merged into `main` with `--no-ff` by the managing chat, pushed and deleted (Autonomy). The concept's design (`design/game-brief.md`,
   `design/production-gdd.md`, `design/playtest-record.md`, `design/name-lock.md`) and its HTML playtest
   (`prototypes/`, the feel reference) came in at the first commit.
 - Code root is `Assets/`; there is no `src/`. Tests go in `Assets/Tests/EditMode/` and `Assets/Tests/PlayMode/`.
-- The Unity CLI drives the open Editor. Pass `--project-path` when more than one Editor is open. Editor-side helper
+- The Unity CLI drives the game's one Editor, open on the main checkout (Autonomy, "One Editor per game"). Pass
+  `--project-path` when Editors of other games are open too. Editor-side helper
   scripts live in `AgentScripts/` and run with `unity command run_script`.
 - **UI is scenes, then popups; work on it there.** Each screen (Home, Gameplay HUD) lives in its scene's Canvas; each
   feature is a popup prefab of its own, reused wherever it opens (`Assets/Integration/UIPopupStandard.md`). A UI
@@ -194,9 +195,16 @@ branch, or a `try/` branch.** The short form, which always applies:
 - **UI on one screen:** the standard 16:9 landscape (portrait game: 9:16), screenshots `--size 1280x720`; other
   sizes only through `/ui-resolution-check` when the user asks.
 - **Do and check the work yourself:** edits, tests, builds, Play Mode, judging screenshots against the criteria.
-- **One task, one branch, closed by you:** `task/<slug>` (or `story/<id>`, `fix/<what>`) from an up-to-date `main`;
-  at the end, without asking, merge `--no-ff` into `main`, push, delete the branch locally and on `origin`. Never ask
-  "commit?", "merge?", "push?" or "delete the branch?". Never force-push, rewrite pushed history or `--no-verify`.
+- **One task, one branch:** `task/<slug>` (or `story/<id>`, `fix/<what>`) from an up-to-date `main`. The managing
+  chat (the session the user talks to) reviews and merges each task with `node Tools/editor-lock.mjs merge`
+  (`--no-ff`, push, branch and worktree deleted); a task session it started never merges, it reports; a session
+  working alone merges its own task at the end. Never ask the user "commit?", "merge?", "push?" or "delete the
+  branch?". Never force-push, rewrite pushed history or `--no-verify`.
+- **One Editor per game,** on the main checkout only; never open Unity in a worktree. Say at the start whether the
+  task needs the Editor. **No:** do it now (in a worktree when the main checkout is taken). **Yes:** do every part
+  that needs no Editor first (code, assets, balance runs, SVG mockups), commit, then `node Tools/editor-lock.mjs
+  acquire --branch <b> --by <session>`; OK: work in the main checkout in one batch, commit, `release`, report;
+  BUSY: tell the managing chat and wait for its go, never poll. Full flow: `autonomy.md`, "One Editor per game".
 - **Small follow-ups stay in this session:** on this session's open task branch if there is one; never on `main`
   "quickly" first, never from another checkout (order: `autonomy.md`, "Small follow-ups").
 - **Tries:** `try/<slug>` with a before and an after screenshot, left unmerged until the user says keep or drop.

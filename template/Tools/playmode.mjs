@@ -36,6 +36,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { assertEditorAllowed } from "./editor-lock.mjs";
 
 const args = process.argv.slice(2);
 const opt = { scene: "first", out: null, size: null, settle: 0.5, compile: true, keep: false, project: null, steps: [] };
@@ -57,6 +58,7 @@ for (let i = 0; i < args.length; i++) {
 
 const ROOT = resolve(opt.project ?? join(dirname(fileURLToPath(import.meta.url)), ".."));
 if (!existsSync(join(ROOT, "ProjectSettings"))) die(2, `not a Unity project: ${ROOT}`);
+try { assertEditorAllowed(ROOT); } catch (error) { die(3, error.message); } // one Editor per game (editor-lock.mjs)
 const stamp = new Date().toISOString().replace(/[-:]/g, "").replace("T", "-").slice(0, 15);
 const OUT = resolve(ROOT, opt.out ?? join("Logs", "playmode", stamp));
 const INSIDE = !relative(ROOT, OUT).startsWith("..") && !isAbsolute(relative(ROOT, OUT));

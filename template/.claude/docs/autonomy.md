@@ -29,21 +29,48 @@ follow from a phone (Remote Control), so a run never stops to ask.
   sizes and aspect ratios are checked only by `/ui-resolution-check`, and only when the user asks for it.
 - **Do and check the work yourself:** write and edit files, run tests, builds and Play Mode (Studio template,
   "Play Mode"), look at the screenshots and judge them against the task's written criteria.
-- **One task, one branch, closed by you.** Start each task or goal on a new branch from an up-to-date `main`
-  (`task/<slug>`, or `story/<id>`, `fix/<what>`) and commit each finished item there (Conventional Commits). At the
-  end, without asking: commit what is left, `git switch main`, `git merge --no-ff <branch>` (one merge commit per
-  task, so `git revert -m 1 <merge>` undoes the whole task), push `main` to the game's own private repo, then delete
-  the branch locally and on `origin` if it was pushed. Done means a clean tree, `main` equal to `origin/main` and no
-  task branch left (an open `try/` branch excepted). Never ask "commit?", "merge?", "push?" or "delete the branch?"; the report's Commits section
-  lists the merge. A conflict you cannot resolve with confidence: keep the branch, put it under "Needs you". Never
-  force-push, rewrite pushed history or use `--no-verify`.
+- **One task, one branch.** Start each task or goal on a new branch from an up-to-date `main` (`task/<slug>`, or
+  `story/<id>`, `fix/<what>`) and commit each finished item there (Conventional Commits). Who merges:
+  - **The managing chat** (the session the user talks to, which starts and follows the task sessions) reviews each
+    task session's report and diff, then merges with `node Tools/editor-lock.mjs merge --branch <b> --by <its
+    name>`: `--no-ff` into `main` (one merge commit per task, so `git revert -m 1 <merge>` undoes the whole task),
+    push, delete the branch locally and on `origin`, remove its worktree. Its own tasks it closes the same way at
+    their end, without asking.
+  - **A task session** (started by the managing chat) never merges: it ends with its branch committed, the Editor
+    released, and a report to the managing chat, which merges or sends it back.
+  - **One session alone** (the user works with it directly, no managing chat) is its own managing chat: it merges
+    at the end without asking.
+  Done means a clean tree, `main` equal to `origin/main` and no merged branch or finished worktree left (an open
+  `try/` branch excepted). Never ask the user "commit?", "merge?", "push?" or "delete the branch?"; the report's
+  Commits section lists the merge. A conflict you cannot resolve with confidence: keep the branch, put it under
+  "Needs you". Never force-push, rewrite pushed history or use `--no-verify`.
+- **One Editor per game.** The game's single Unity Editor is opened on the main checkout (the game folder) and
+  nowhere else; a git worktree is never opened in Unity (a second `Library/` is a full import of minutes and GBs,
+  and a second Editor about 1 GB of RAM). `Tools/playmode.mjs` and `Tools/ui-check.mjs` refuse to run in a
+  worktree or while another task holds the Editor. At the start of every task, say whether it needs the Editor:
+  1. **No Editor** (balance numbers in data files, a Python balance simulation, GDD and docs, Asset Studio jobs,
+     an SVG mockup for approval, a plan): do it now, on the task's branch, in a worktree when another session
+     holds the main checkout. Nothing to wait for.
+  2. **Editor needed** (compile, tests, `ui-check`, Play Mode, scene or prefab edits): first do every part that
+     needs no Editor in the worktree (code written, assets generated and pulled, balance run and checked, mockups
+     approved) and commit. Then `node Tools/editor-lock.mjs acquire --branch <b> --by <session name> --for
+     "<what>"`. It answers OK: the main checkout is now on your branch with `main` merged in; work there (`cd` to
+     it), in one batch: recompile, tests, `ui-check`, one Play Mode run. Commit, then `release` (it switches the
+     main checkout back to `main`), then report. It answers BUSY (exit 2, with the holder): tell the managing chat
+     in one message (branch, what the Editor is for, about how long), end the turn and wait for its go; never poll
+     the lock, never open another Editor.
+  The managing chat keeps the queue: when a task session reports a release, it tells the next waiting one to
+  acquire. A lock left by a session that ended is freed by the managing chat only (`editor-lock.mjs break`), after
+  checking that session. Before an acquire the main checkout must be on `main` and clean: the managing chat does not
+  leave its own work uncommitted there.
 - **Small follow-ups go where the work is.** A small change the user asks for on work in this session (size S,
   same topic: a nudge, a text, a color, one value, a UI fix on the screen you are building) is done in this same
   session, never in a new session. Where it goes, checked in this order (one `git branch --show-current` and,
   for 2 and 3, one `git worktree list` and `git branch --no-merged main`):
   1. **This session's task branch is open** (not merged yet, also when this session runs in a worktree): commit it
      there and carry on; it reaches `main` with the task's merge. Never `git switch main`, never `cd` to the main
-     checkout or another worktree, never commit it on `main` "quickly" first. The user asking for a fix is not the
+     checkout (except while you hold the Editor for this branch) or another worktree, never commit it on `main`
+     "quickly" first. The user asking for a fix is not the
      end of the task.
   2. **The work it changes is on another open branch** (another worktree or session holds the files): do not
      commit it on `main` or on that branch from here; say which branch and session holds it, so the user sends
@@ -58,10 +85,10 @@ follow from a phone (Remote Control), so a run never stops to ask.
   unmerged. "Keep" merges it like a task; "drop" deletes it (`git switch main`, `git branch -D`). Two options are
   two `try/` branches made one after the other in this session, never two sessions. A `try/` branch the user has
   not answered goes under "Needs you"; small follow-ups on it stay on it.
-- **A new session only for work that runs apart:** another topic, other files, and no need of the Unity Editor at
-  the same time (a GDD, an asset plan, docs), or a session whose context has grown too long (the new one starts
-  from `active.md`). Two sessions in one Unity project share one Editor: never recompile or run Play Mode from two
-  at once.
+- **A new session only for work that runs apart:** another topic, other files, or a session whose context has
+  grown too long (the new one starts from `active.md`). Sessions run side by side in their own worktrees and share
+  the one Editor through `editor-lock.mjs` ("One Editor per game"): never recompile or run Play Mode from two at
+  once.
 - **Never alone:** spend money, publish (store or portal upload, a public repo, `vercel --prod`), change accounts,
   sign-ins or credentials, delete outside this repo. Put these under "Needs you" in the report and carry on with the
   rest. A taste or business call with no written answer: choose a reversible default, note it under "Needs you".

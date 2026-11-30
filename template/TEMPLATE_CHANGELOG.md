@@ -58,6 +58,38 @@ ticket to `released vX.YY`.
 
 ## Unreleased
 
+## v3.14 (2026-11-30)
+
+Minor. One Unity Editor per game, shared by every task session; the managing chat reviews and merges.
+
+**Added**
+- `Tools/editor-lock.mjs`: `status`, `acquire --branch <b> --by <session>` (the main checkout must be on `main` and
+  clean; it detaches the branch from its worktree, switches the main checkout to it and merges `main` in; exit 2
+  BUSY when another task holds the Editor), `release --by <session>` (back to `main`), `merge --branch <b> --by
+  <manager>` (`--no-ff`, push, branch deleted locally and on `origin`, worktree removed) and `break` for a lock
+  left by an ended session. The lock is `<git common dir>/editor-lock.json`, shared by every worktree.
+
+**Changed**
+- `Tools/playmode.mjs`, `Tools/ui-check.mjs`: refuse to run in a git worktree, or in the main checkout while
+  another branch holds the Editor (exit 3), so no second Library is imported and no second Editor opened.
+- `CLAUDE.md` and `.claude/docs/autonomy.md`: "One task, one branch" (the managing chat merges; a task session it
+  started reports; a session working alone merges its own task) and the new "One Editor per game": say at the start
+  whether the task needs the Editor; no Editor: do it now; Editor: do every part that needs none first (code,
+  assets, balance runs, SVG mockups), then acquire, work in the main checkout in one batch, release, report; BUSY:
+  tell the managing chat and wait. "A new session only for work that runs apart" now runs sessions in worktrees.
+- Workspace `docs/git-rules.md` and `CLAUDE.md`: the same rule for games.
+
+**Port** (in the game's own session, when the user asks)
+1. `bash ../sync-template.sh <Game>` (copies `Tools/` and `autonomy.md`).
+2. In the game's `CLAUDE.md`, replace the "One task, one branch, closed by you" item of "Autonomy" with the
+   template's "One task, one branch" and "One Editor per game", and the "Unity CLI drives the open Editor" line
+   with the template's.
+3. Close every Editor opened on a worktree, then for each worktree: commit its work and leave it on its branch
+   (its session goes on with the new flow), or, when its branch is merged, `git worktree remove`. A worktree's
+   `Library/` is no longer needed: move it to `_to_delete/`.
+4. Leave the main checkout on `main` and clean, and add `.git/editor-lock.json` nowhere: it lives in git's own
+   folder and is never committed.
+
 ## v3.13 (2026-11-28)
 
 Minor. The Asset Studio client speaks API 2.0 (pixel sprites take the detected grid), and a game session loads
