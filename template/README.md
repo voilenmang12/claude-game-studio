@@ -8,6 +8,8 @@ The files `new-game.sh` copies into a Unity project. A fork of Claude Code Game 
   assets from Codex Asset Studio.
 - `Assets/Editor/Art/`, `Assets/Integration/PixelArt.md`: import rules (pixel and raster).
 - `.claude/skills/pixel-art/`, `Tools/pixel-art.mjs`: turn on Pixelorama and its MCP server for a pixel-art game.
+- `.claude/skills/vfx/`, `AgentScripts/VfxProbe.cs`: particle effects from the gameplay event to a checked prefab
+  that fits a 1x1 unit box, sized at runtime from gameplay config.
 - `Assets/Integration/UIPrompting.md`, `UIPopupStandard.md`, `design/art/ui-prompt-profile.md`: UI rules.
 - `Tools/`: `export-pixelorama.sh`, `asset-studio.mjs` (Asset Studio client), `ui-kit-template.mjs`,
   `ui-kit-check.py`.

@@ -1,0 +1,134 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Game.Vfx
+{
+    /// <summary>
+    /// Root of one VFX prefab made by the vfx skill. The prefab is authored so the whole effect fits a 1x1 unit box
+    /// (half extents 0.5) at root scale 1; <see cref="Play"/> scales the root to the size the gameplay config asks
+    /// for, in world units across. Copied from .claude/skills/vfx/templates/VfxEffect.cs.txt; the game owns it.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class VfxEffect : MonoBehaviour
+    {
+        [Tooltip("Width in world units the effect covers at root scale 1. The vfx skill authors every prefab at 1.")]
+        [SerializeField] private float authoredSize = 1f;
+
+        [Tooltip("Optional tint multiplied into every system's Start Color (white keeps the authored colors).")]
+        [SerializeField] private bool allowTint = true;
+
+        private ParticleSystem[] systems;
+        private Color[] baseColors;
+        private ParticleSystem root;
+
+        /// <summary>Raised when every particle is gone (root stopAction Callback), before the effect is pooled.</summary>
+        public event Action<VfxEffect> Finished;
+
+        /// <summary>The prefab this instance came from; set by <see cref="VfxPool"/>.</summary>
+        public VfxEffect Source { get; internal set; }
+
+        /// <summary>Width the prefab covers at scale 1, in world units.</summary>
+        public float AuthoredSize => authoredSize;
+
+        private void Awake()
+        {
+            systems = GetComponentsInChildren<ParticleSystem>(true);
+            root = GetComponent<ParticleSystem>();
+            if (root == null && systems.Length > 0) root = systems[0];
+            baseColors = new Color[systems.Length];
+            for (var i = 0; i < systems.Length; i++) baseColors[i] = systems[i].main.startColor.color;
+        }
+
+        /// <summary>
+        /// Places, sizes and plays the effect. <paramref name="size"/> is the width in world units (for an area
+        /// effect, the diameter: radius * 2); zero or less keeps the authored size.
+        /// </summary>
+        public void Play(Vector3 position, float size, Color? tint = null, Quaternion? rotation = null)
+        {
+            transform.SetPositionAndRotation(position, rotation ?? Quaternion.identity);
+            var scale = size > 0f ? size / Mathf.Max(0.0001f, authoredSize) : 1f;
+            transform.localScale = new Vector3(scale, scale, scale);
+            if (allowTint)
+            {
+                var c = tint ?? Color.white;
+                for (var i = 0; i < systems.Length; i++)
+                {
+                    var main = systems[i].main;
+                    main.startColor = baseColors[i] * c;
+                }
+            }
+            gameObject.SetActive(true);
+            if (root != null)
+            {
+                root.Clear(true);
+                root.Play(true);
+            }
+        }
+
+        /// <summary>Stops emitting; live particles finish, then <see cref="Finished"/> fires.</summary>
+        public void StopEmitting()
+        {
+            if (root != null) root.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+        }
+
+        // Called by Unity when the root system's stopAction is Callback and its particles are all gone.
+        private void OnParticleSystemStopped()
+        {
+            Finished?.Invoke(this);
+        }
+    }
+
+    /// <summary>
+    /// Pools <see cref="VfxEffect"/> instances per prefab, so effects that play often never allocate.
+    /// </summary>
+    public static class VfxPool
+    {
+        private static readonly Dictionary<VfxEffect, Stack<VfxEffect>> Free = new Dictionary<VfxEffect, Stack<VfxEffect>>();
+        private static Transform container;
+
+        /// <summary>Plays <paramref name="prefab"/> at a position, <paramref name="size"/> world units across.</summary>
+        public static VfxEffect Play(VfxEffect prefab, Vector3 position, float size, Color? tint = null, Quaternion? rotation = null)
+        {
+            if (prefab == null) return null;
+            var fx = Take(prefab);
+            fx.Play(position, size, tint, rotation);
+            return fx;
+        }
+
+        /// <summary>Creates <paramref name="count"/> instances up front (call while loading, not in a fight).</summary>
+        public static void Prewarm(VfxEffect prefab, int count)
+        {
+            for (var i = 0; i < count; i++) Return(Take(prefab));
+        }
+
+        private static VfxEffect Take(VfxEffect prefab)
+        {
+            if (Free.TryGetValue(prefab, out var stack))
+            {
+                while (stack.Count > 0)
+                {
+                    var pooled = stack.Pop();
+                    if (pooled != null) return pooled;
+                }
+            }
+            if (container == null)
+            {
+                container = new GameObject("[VfxPool]").transform;
+                UnityEngine.Object.DontDestroyOnLoad(container.gameObject);
+            }
+            var fx = UnityEngine.Object.Instantiate(prefab, container);
+            fx.Source = prefab;
+            fx.Finished += Return;
+            return fx;
+        }
+
+        private static void Return(VfxEffect fx)
+        {
+            if (fx == null || fx.Source == null) return;
+            fx.gameObject.SetActive(false);
+            if (!Free.TryGetValue(fx.Source, out var stack)) Free[fx.Source] = stack = new Stack<VfxEffect>();
+            stack.Push(fx);
+        }
+    }
+}
