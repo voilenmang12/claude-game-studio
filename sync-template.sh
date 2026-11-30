@@ -46,7 +46,7 @@ SHARED=(
   Assets/Integration/PixelArt.md Assets/Integration/PixelArt.md.meta
   Assets/Integration/UIPrompting.md Assets/Integration/UIPrompting.md.meta
   Assets/Integration/UIPopupStandard.md Assets/Integration/UIPopupStandard.md.meta
-  AgentScripts/ValidatePixelArtImport.cs
+  AgentScripts/ValidatePixelArtImport.cs AgentScripts/VfxProbe.cs
   Tools
   ArtSource/README.md
   design/template-requests/README.md

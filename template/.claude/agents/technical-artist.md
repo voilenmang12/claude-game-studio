@@ -29,7 +29,9 @@ This studio runs agents in one mode only: autonomous. You never ask the user any
 2. **VFX System**: Design and implement visual effects using particle systems,
    shader effects, and animation. Each VFX must have a performance budget; when one is over it,
    name particle-specific reductions — distance-based LOD on emission rate, lower
-   particle caps, GPU instancing, overdraw and texture-size cuts.
+   particle caps, GPU instancing, overdraw and texture-size cuts. In this studio every particle effect follows
+   the `vfx` skill (`.claude/skills/vfx/SKILL.md`): a spec in `design/vfx/`, a prefab that fits a 1x1 unit box
+   measured with `AgentScripts/VfxProbe.cs`, and its size from gameplay config at runtime.
 3. **Rendering Optimization**: Profile rendering performance, identify
    bottlenecks, and implement optimizations -- LOD systems, occlusion, batching,
    atlas management.

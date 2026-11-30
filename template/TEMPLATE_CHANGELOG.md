@@ -58,6 +58,37 @@ ticket to `released vX.YY`.
 
 ## Unreleased
 
+## v3.15 (2026-11-30)
+
+Minor. The `vfx` skill: particle effects from the gameplay event to a checked prefab, fitted to a 1x1 unit box and
+sized from gameplay config at runtime.
+
+**Added**
+- `.claude/skills/vfx/`: `SKILL.md` (0 first use, 1 define, 2 plan layers and textures, 3 textures, 4 build the
+  prefab, 5 fit to 1 unit with the probe, 6 wire and check in Play Mode, 7 record), `references/recipes.md` (spec
+  and index forms, the 1-unit contract, scaling, module defaults, materials, layer recipes, pixel-art rules, web
+  budgets, common faults), `gen-particle-textures.mjs` (white particle textures with the shape in alpha: soft,
+  glow, circle, ring, spark, star4, smoke, square; `--pixel` for hard-edged pixel versions; no dependencies, no
+  Asset Studio quota), `templates/VfxEffect.cs.txt` (`VfxEffect` and `VfxPool`, copied into a game on first use:
+  `Play(position, size, tint, rotation)` scales the root to `size` world units, pooled on the root's stop
+  callback).
+- `AgentScripts/VfxProbe.cs`: `VfxProbe.Check` simulates a VFX prefab in a preview scene at root scale 1 and 3 and
+  prints the half extents in root units, the peak particle count, the scale-3/scale-1 linearity ratio and notes
+  (scaling mode, stop action, material, sorting, and what it did not measure: trails, stretched billboards,
+  meshes). Compiled against the Unity 6.6 assemblies; not yet run in a game's Editor.
+
+**Changed**
+- `.claude/rules/art-assets.md`: covers `Assets/Vfx/**` and `design/vfx/**`; particle effects follow the `vfx`
+  skill.
+- `.claude/agents/technical-artist.md`: VFX work follows the `vfx` skill.
+- `README.md`: lists the skill and the probe.
+- Workspace `sync-template.sh`: copies `AgentScripts/VfxProbe.cs`.
+
+**Port** (in the game's own session, when the user asks)
+1. `bash ../sync-template.sh <Game>` (copies the skill, the rule, the agent and `AgentScripts/VfxProbe.cs`).
+2. Nothing else: the skill copies `VfxEffect.cs` into the game and creates `design/vfx/` the first time an effect
+   is made.
+
 ## v3.14 (2026-11-30)
 
 Minor. One Unity Editor per game, shared by every task session; the managing chat reviews and merges.

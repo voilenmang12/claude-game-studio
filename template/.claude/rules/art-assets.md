@@ -6,6 +6,8 @@ paths:
   - "Assets/Audio/**"
   - "Assets/Resources/**/*.{png,jpg,psd,wav,mp3,ogg}"
   - "design/asset-ledger.csv"
+  - "Assets/Vfx/**"
+  - "design/vfx/**"
 ---
 
 # Art and Asset Rules
@@ -26,4 +28,7 @@ is only for a game whose style is pixel art, after the `pixel-art` skill turned 
 - Use the palette and frame sizes from the game's art bible. If there is no art bible yet, run `/art-bible` before producing art (in `autonomous` mode choose the style from the brief and record it, `CLAUDE.md` "Art style"; ask the user only in `collaborative` or `guided`).
 - Pixel games: do not change `PixelArtImporter.PixelsPerUnit` after the first asset is placed in a scene; keep
   Pixelorama's default spritesheet layout, one tag per animation.
+- Particle effects follow the `vfx` skill: white particle textures tinted in the system (procedural ones from
+  `.claude/skills/vfx/gen-particle-textures.mjs` before any Asset Studio job), every prefab fitted to a 1x1 unit box
+  and sized from gameplay config, never scaled by hand in a scene.
 - Content stays within the game's age rating and original: no characters, logos or styles copied from existing games or brands.
