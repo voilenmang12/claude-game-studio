@@ -114,9 +114,9 @@ reach, in root units), the peak particle count, the linearity ratio and notes. T
 
 - `halfX` and `halfY` are at most **0.50**, and the main shape reaches at least **0.40** on its main axis (the
   effect fills its box, so `size` means its real width). A flat effect (slash, trail) fills one axis only.
-- linearity is **3.00 ± 0.10**, so any `size` scales it the same. Off: a module uses world values that do not
-  follow the root (gravity, forces, noise strength, limit velocity, World simulation space); see "Scaling" in
-  `references/recipes.md`.
+- linearity is **1.00 ± 0.05** (both extents are already divided by their root scale), so any `size` scales it
+  the same. Off: a module uses world values that do not follow the root (gravity, which was measured not to,
+  forces, noise strength, limit velocity, World simulation space); see "Scaling" in `references/recipes.md`.
 - the peak count is within the tier budget, and no note says `scalingMode`, `stopAction`, `no material` or
   `Default`. A `NOT MEASURED` note means that part was not checked: check it by eye in step 6 and say so.
 
@@ -128,10 +128,12 @@ a probe result. Shrink with start size, shape radius, speed or lifetime, never w
 - Add the prefab reference and the size formula to the gameplay code or config that owns the event (a
   `VfxEffect` field on the skill or ability data, `VfxPool.Play(prefab, position, size, tint)` on the event,
   `VfxPool.Prewarm` while loading for frequent effects). The size comes from config, as the spec says.
-- One Play Mode run (`node Tools/playmode.mjs`) in the scene where the event happens: trigger the real event, or
-  play the effect with `eval:` at the smallest, normal and largest size side by side, and take a filmstrip of the
-  beats (`wait:` between `snap:`, for example 0.05 s, the peak, the end) into
-  `production/qa/evidence/vfx-<id>/`.
+- One Play Mode run (`node Tools/playmode.mjs`) in the scene where the event happens: trigger the real event once
+  to see it wired, then take a **filmstrip**: the smallest, normal and largest size side by side, each frozen at
+  the beats (for example 0.03 s, the peak, the end), a `snap:` per beat, into `production/qa/evidence/vfx-<id>/`.
+  Each `eval:` and `snap:` takes about a second, longer than a hit effect lives, so never `wait:` for a beat:
+  in **one** `eval:` per beat, hide the effects of the last beat, play them, then freeze them at the beat
+  (snippet: "Filmstrip" in `references/recipes.md`).
 - Judge it against the spec: the message reads in the peak frame, the size matches the gameplay area (an area
   effect covers the hit area, not more), it reads on the game's darkest and lightest backgrounds, it sits in the
   right sorting order, nothing pops at the end, and the console has no errors. Fix and re-run once per batch of
