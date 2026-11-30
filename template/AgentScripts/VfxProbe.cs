@@ -32,7 +32,8 @@ public static class VfxProbe
         AppendResult(sb, "scale 1", one);
         AppendResult(sb, "scale 3", three);
         var ratio = one.MaxHalf > 1e-4f ? three.MaxHalf / one.MaxHalf : 0f;
-        sb.AppendLine("linearity: scale-3 extent / scale-1 extent = " + F(ratio) + " (3.00 means the effect scales with its root)");
+        // Both extents are already divided by their root scale, so an effect that scales with its root gives 1.00.
+        sb.AppendLine("linearity: " + F(ratio) + " (scale-3 extent / 3, over the scale-1 extent; 1.00 means the effect scales with its root)");
         foreach (var note in one.Notes.Distinct()) sb.AppendLine("note: " + note);
         return sb.ToString();
     }

@@ -70,9 +70,11 @@ Every effect and every particle texture of the game. Reuse a texture before maki
 **Simulation Space Local**, so the root scale reaches start size, shape and travel. Values set in world terms may not
 follow the root scale: gravity modifier, Force over Lifetime and External Forces, Noise strength, Limit Velocity,
 Inherit Velocity, and anything in World simulation space. Unity's docs do not state exactly which of these follow
-a Hierarchy scale, so trust the probe's linearity ratio, not memory:
+a Hierarchy scale, so trust the probe's linearity ratio, not memory. Measured in Unity 6.6 (2026-11-30): start
+size, shape, start speed and Size over Lifetime follow the root (ratio 1.000); a gravity modifier does not (a smoke
+layer with gravity -1.5 gave 0.371).
 
-- Ratio 3.00 ± 0.10: done.
+- Ratio 1.00 ± 0.05: done.
 - Off: replace the world-valued module with a unit-space equivalent (Velocity over Lifetime with a curve instead of
   gravity, Size over Lifetime instead of a force that spreads particles), or keep it and check by eye at the
   game's smallest and largest size in Play Mode, and write the reason in the spec's Decisions.
@@ -102,7 +104,12 @@ a Hierarchy scale, so trust the probe's linearity ratio, not memory:
 - Lit particles (a game with 2D lights where the effect must take the scene light): a material on
   `Universal Render Pipeline/2D/Sprite-Lit-Default`. Glow stays unlit.
 - `VfxEffect` tints through Start Color; it works when Start Color is a single color. With a gradient Start Color,
-  set `allowTint` off on that prefab.
+  set `allowTint` off on that prefab. The tint multiplies the authored colors (a blue tint on a yellow flash gives
+  green), so an effect meant to be recolored by element is authored in white and greys.
+- Made by script (tested on URP 17.6): `new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit"))`,
+  `_BaseMap` = the texture, `_Surface` 1, `_Blend` 2 (additive) or 0 (alpha), `_SrcBlend` SrcAlpha, `_DstBlend`
+  One (additive) or OneMinusSrcAlpha (alpha), `_ZWrite` 0, keyword `_SURFACE_TYPE_TRANSPARENT`, render queue 3000,
+  then `AssetDatabase.CreateAsset`.
 
 ## Layer recipes (unit space, before scaling)
 
@@ -136,6 +143,20 @@ a Hierarchy scale, so trust the probe's linearity ratio, not memory:
 - `VfxPool.Prewarm` frequent effects on load; never `Instantiate` per hit.
 - Textures: 64 to 256 px for raster particle textures; one atlas later if the effect count grows (Sprite Atlas,
   Texture Sheet Animation in Sprites mode).
+
+## Filmstrip
+
+One `eval:` per beat, then its `snap:`. It hides the effects of the last beat, plays the prefab at three sizes side
+by side and freezes each at time `T` (seconds of effect time), so the picture shows that exact beat however long
+the step takes. Use the game's namespace for `VfxEffect` and a camera framing x from -4 to 4.
+
+```
+eval:foreach (var o in UnityEngine.Object.FindObjectsByType<Game.Vfx.VfxEffect>(UnityEngine.FindObjectsSortMode.None)) o.gameObject.SetActive(false); var fx = UnityEditor.AssetDatabase.LoadAssetAtPath<Game.Vfx.VfxEffect>("Assets/Vfx/Prefabs/vfx_<id>.prefab"); float[] xs = { -3f, -1.2f, 1.9f }; float[] ss = { <min>f, <normal>f, <max>f }; for (int i = 0; i < 3; i++) { var e = Game.Vfx.VfxPool.Play(fx, new UnityEngine.Vector3(xs[i], 0, 0), ss[i]); var ps = e.GetComponent<UnityEngine.ParticleSystem>(); ps.Simulate(T, true, true, true); ps.Pause(true); } return "T";
+```
+
+Then `"<id>-T=snap:<id>-T"` with `--size 1280x720 --out production/qa/evidence/vfx-<id>`. Hidden effects never
+fire `Finished`, which is fine in a check. To see the box each size should fill, draw a `LineRenderer` square of
+side `size` around each position in the first `eval:`.
 
 ## Common faults
 

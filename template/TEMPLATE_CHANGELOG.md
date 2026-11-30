@@ -58,6 +58,27 @@ ticket to `released vX.YY`.
 
 ## Unreleased
 
+## v3.16 (2026-11-30)
+
+Minor. The `vfx` skill checked end to end in a Unity 6.6 URP 2D project: a four-layer hit effect built by script,
+probed, and played through `VfxPool` at sizes 0.6, 1.5 and 3 (same shape in each size box, tint applied, all three
+back in the pool, no console errors).
+
+**Fixed**
+- `AgentScripts/VfxProbe.cs`: the linearity line expects **1.00**, not 3.00 (both extents are divided by their
+  root scale). Checked both ways: 1.000 for the plain effect, 0.371 with a gravity modifier on one layer.
+- `.claude/skills/vfx/SKILL.md` step 5: linearity 1.00 ± 0.05.
+
+**Changed**
+- `.claude/skills/vfx/SKILL.md` step 6: the filmstrip freezes each beat with `Simulate` + `Pause` in the same
+  `eval:` that plays the effect; `wait:` between steps lasts longer than a hit effect, so it showed empty frames.
+- `.claude/skills/vfx/references/recipes.md`: what was measured to follow the root scale (start size, shape, speed,
+  Size over Lifetime) and what does not (gravity modifier); tint multiplies the authored colors; the URP particle
+  material properties for a material made by script; the "Filmstrip" snippet.
+
+**Port** (in the game's own session, when the user asks)
+1. `bash ../sync-template.sh <Game>`.
+
 ## v3.15 (2026-11-30)
 
 Minor. The `vfx` skill: particle effects from the gameplay event to a checked prefab, fitted to a 1x1 unit box and
