@@ -137,6 +137,17 @@ session), and a long session grows to 250-360k tokens a turn.
 - **Batch edits before Play Mode.** Each Play Mode run took 45-160 s, and tasks used 7-14 runs. Make every edit of an
   item, recompile once, then one run that visits every screen to check.
 - **A session that only waits on a batch** (asset jobs, a long build) can run on Sonnet or low effort.
+- **Subagent effort** (Claude Code 2.1.316 or later): subagents run at the session's effort unless their brief or
+  their agent file names one. To make the 26 agents cheaper, set a default in your `.claude/settings.local.json`:
+  `{ "env": { "CLAUDE_CODE_SUBAGENT_EFFORT": "medium" } }` (`low`, `medium`, `high`, `xhigh`, `max`). Forks and
+  forked skills keep the session's effort. Not set by the template: it is a cost choice per user.
+- **Runs that must not stall on a prompt** (Claude Code 2.1.319 or later): `"permissions": {
+  "denyInsteadOfPrompting": true }` in your user settings (`~/.claude/settings.json`; a repo's settings cannot set
+  it) denies a call that would wait on a permission prompt and the turn goes on; it also turns off
+  AskUserQuestion and plan mode. For unattended runs only; leave it off when you work at the keyboard.
+- **Not used:** `permissions.blockWritesOutsideWorkingDirectories` (2.1.314) would back up the project boundary, but
+  it also turns off `EnterWorktree` and `ExitWorktree`, which the task flow needs; `project-boundary.sh` keeps
+  that job.
 - **Keep always-loaded files short.** Files imported by `CLAUDE.md` (`@...`) are read on every turn: history,
   sources and long examples go to files read on demand (as `docs/engine-reference/unity/release-history.md` and
   this file).

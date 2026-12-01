@@ -58,6 +58,16 @@ ticket to `released vX.YY`.
 
 ## Unreleased
 
+## v3.17 (2026-12-01)
+
+Minor. Claude Code 2.1.309 to 2.1.333 checked for what helps the studio; only opt-in notes, no setting changed.
+
+- `.claude/docs/autonomy.md`, "Session economy": `CLAUDE_CODE_SUBAGENT_EFFORT` (subagent default effort, set per
+  user in `settings.local.json`), `permissions.denyInsteadOfPrompting` (user settings, unattended runs), and why
+  `blockWritesOutsideWorkingDirectories` is not used (it turns off worktrees).
+- `.claude/docs/setup-requirements.md`: keep Claude Code current with `claude update`; notes checked against 2.1.333.
+- **Port:** copy the two files (`sync-template.sh` does); no other step.
+
 ## v3.16 (2026-11-30)
 
 Minor. The `vfx` skill checked end to end in a Unity 6.6 URP 2D project: a four-layer hit effect built by script,
