@@ -12,8 +12,8 @@ workspace work: a new game, template upkeep, comparing games, triaging template 
 - Do the work: run the scripts and the Unity CLI yourself. Ask only for decisions, approval of destructive actions,
   and what only a human can do (store uploads, payments, sign-ins); Claude runs Play Mode itself.
 - **One task, one branch, closed without asking** (`docs/git-rules.md`, section 2), in the workspace, `local/` and
-  `local/project/` as in games: never ask "commit?", "push?" or "delete the branch?"; the closing message says what
-  was merged and how to undo it (`git revert -m 1 <merge>`). A commit the hook refuses stops the task and goes to
+  `local/project/` as in games: never ask "commit?", "push?" or "delete the branch?"; the closing message names
+  the merge commit; no undo instructions (git is the history; the user asks when they want to undo). A commit the hook refuses stops the task and goes to
   the user.
 - **Deleting files: `_to_delete/`.** The CCGS settings deny `rm -rf`: files Claude made and no longer needs are moved
   to `_to_delete/` (workspace or project root, ignored by git) and the user empties it. Tracked files go with
