@@ -84,7 +84,8 @@ Logic story's unit test.
 | Untested criteria (Phase 3) | never escalate | more than half block | **any** blocks |
 
 The look is never waived: a Visual/Feel or UI story needs its screenshot at every
-level. **Gate level** per type is the `gate_level` line above. At `full`, a
+level (a `ui-check` image counts; motion that needs Play Mode may read `NOT RUN: Play Mode not allowed` under the
+Play Mode gate, `CLAUDE.md`, and does not block). **Gate level** per type is the `gate_level` line above. At `full`, a
 Config/Data default (`config=advisory(default…)`) becomes blocking; an explicit
 `testing.strict.config: false` still makes it advisory.
 

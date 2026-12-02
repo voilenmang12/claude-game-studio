@@ -32,7 +32,8 @@ Request: <the user's words, verbatim>
 ```
 
 - 3 to 15 items, in build order, each small enough for one commit. Every item names its **check**: something you can
-  run or capture yourself (EditMode/PlayMode test, Unity CLI scan, Play Mode screenshot compared with the criteria,
+  run or capture yourself (EditMode test, compile, `ui-check` image or scan, a script, a Play Mode test or
+  screenshot only when Play Mode is allowed (`CLAUDE.md`, "Play Mode gate"),
   build size, a file that exists). A subjective wish ("looks better") becomes concrete criteria (contrast ratio,
   nothing outside its frame on the standard 16:9 screen, matches `UIPopupStandard.md`) plus before/after screenshots.
 - Anything only a human can do goes under "Needs the user", never in the checklist.
@@ -49,8 +50,9 @@ For the first open item:
 1. Do it. Read only what the item needs (Grep, section reads); do not re-read files you already have.
 2. Run its check once. UI items: `node Tools/ui-check.mjs --out production/reports/<goal-slug> "<prefab or scene>"...`
    on the prefabs and scenes the item touched (`CLAUDE.md`, "UI is scenes, then popups"). Other visual items, and a
-   UI goal's last item: Play Mode screenshot with `node Tools/playmode.mjs --out production/reports/<goal-slug>
-   <name>=<step>...` (`CLAUDE.md`, "Play Mode"; one run visits every screen the item needs).
+   UI goal's last item, when Play Mode is allowed for this goal: Play Mode screenshot with `node Tools/playmode.mjs
+   --out production/reports/<goal-slug> <name>=<step>...` (one run visits every screen the item needs). Not
+   allowed (`CLAUDE.md`, "Play Mode gate"): tick it on the `ui-check` image and list it under "Needs Play Mode".
 3. Pass: tick it `- [x] <item> — evidence: <result or path>`, commit (`feat|fix|...: <item>`, body
    `Goal: <title>`), add a Log line, and with a `Tracker:` line `task.progress taskId=<id> check=<n>
    note="<evidence>"`. Fail: fix and re-check; after 3 different attempts mark

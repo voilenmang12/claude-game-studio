@@ -18,8 +18,8 @@ follow from a phone (Remote Control), so a run never stops to ask.
 - **Size the task first, and check only as much as its size needs.** Say the size in one line when you start.
   | Size | Examples | Check | Report |
   |---|---|---|---|
-  | **S** | an icon, a color, a text, one value, a small UI fix, one-file bug | recompile, then **one** "after" screenshot of that screen (no "before" unless the request compares them); a logic bug also gets its test | no report file: the image and 2-3 sentences in the closing message |
-  | **M** | a feature, several screens, a new asset set | the tests it touches, one screenshot per touched screen | short report (`task-report.md`) |
+  | **S** | an icon, a color, a text, one value, a small UI fix, one-file bug | recompile, then **one** "after" `ui-check` image of that screen (no "before" unless the request compares them); a logic bug also gets its test | no report file: the image and 2-3 sentences in the closing message |
+  | **M** | a feature, several screens, a new asset set | recompile, the tests it touches, one `ui-check` image per touched screen | short report (`task-report.md`) |
   | **L** | a goal, `/run-goal`, a rework or an audit | full checks, UI on the standard 16:9 screen | full report |
   A task that turns out bigger moves up one size and says so. Aim for S in about 15 tool calls.
 - **Stay in scope.** Do what was asked, nothing next to it: no checking other screens "while you are there", no
@@ -27,8 +27,9 @@ follow from a phone (Remote Control), so a run never stops to ask.
 - **UI on one screen.** UI work, of any size, is done and checked on the standard 16:9 landscape screen only (the
   Canvas reference resolution; a portrait game: 9:16): Game view at that size, screenshots `--size 1280x720`. Other
   sizes and aspect ratios are checked only by `/ui-resolution-check`, and only when the user asks for it.
-- **Do and check the work yourself:** write and edit files, run tests, builds and Play Mode (Studio template,
-  "Play Mode"), look at the screenshots and judge them against the task's written criteria.
+- **Do and check the work yourself:** write and edit files, compile, run tests, `ui-check` and builds, look at the
+  images and judge them against the task's written criteria. Play Mode follows the gate (`CLAUDE.md`, "Play Mode
+  gate"): with the gate on, only after the user's yes.
 - **One task, one branch.** Start each task or goal on a new branch from an up-to-date `main` (`task/<slug>`, or
   `story/<id>`, `fix/<what>`) and commit each finished item there (Conventional Commits). Who merges:
   - **The managing chat** (the session the user talks to, which starts and follows the task sessions) reviews each
@@ -55,7 +56,7 @@ follow from a phone (Remote Control), so a run never stops to ask.
      needs no Editor in the worktree (code written, assets generated and pulled, balance run and checked, mockups
      approved) and commit. Then `node Tools/editor-lock.mjs acquire --branch <b> --by <session name> --for
      "<what>"`. It answers OK: the main checkout is now on your branch with `main` merged in; work there (`cd` to
-     it), in one batch: recompile, tests, `ui-check`, one Play Mode run. Commit, then `release` (it switches the
+     it), in one batch: recompile, tests, `ui-check`, and one Play Mode run only when allowed. Commit, then `release` (it switches the
      main checkout back to `main`), then report. It answers BUSY (exit 2, with the holder): tell the managing chat
      in one message (branch, what the Editor is for, about how long), end the turn and wait for its go; never poll
      the lock, never open another Editor.
@@ -81,7 +82,7 @@ follow from a phone (Remote Control), so a run never stops to ask.
   A follow-up of size M or L, or on another topic, is a new task.
 - **Tries: `try/<slug>`, the one branch you do not close.** When the user wants to see a change before deciding
   ("try", "thử", "test first", "xem trước"), or two looks are equally plausible: branch `try/<slug>` from `main`,
-  make the change, take a before and an after screenshot at the same size, show them, and leave the branch
+  make the change, take a before and an after image at the same size (`ui-check`, or Play Mode when allowed), show them, and leave the branch
   unmerged. "Keep" merges it like a task; "drop" deletes it (`git switch main`, `git branch -D`). Two options are
   two `try/` branches made one after the other in this session, never two sessions. A `try/` branch the user has
   not answered goes under "Needs you"; small follow-ups on it stay on it.
@@ -117,8 +118,9 @@ follow from a phone (Remote Control), so a run never stops to ask.
 - **Audit and QA run in two passes, never mixed.** Pass 1, find: one sweep (a subagent for many files or
   screens), no fixes, ending in a findings list ranked blocker / major / minor, each with its screen or file and one
   image or line of proof (`production/qa/audit-<date>.md`). Pass 2, fix: each finding becomes one goal item, highest
-  first, checked as an S task; minors left at the end are listed, not chased. One Play Mode session per sweep: enter
-  once, visit the screens in order, capture, stop; do not restart Play Mode per finding.
+  first, checked as an S task; minors left at the end are listed, not chased. The sweep uses `ui-check --all` and
+  scripts; a Play Mode sweep only when allowed, one session per sweep (enter once, visit the screens in order,
+  capture, stop), never a restart per finding.
 - **Edit with the Edit tool.** It keeps CRLF line endings (most files here are CRLF, `core.autocrlf=true`) and fails
   loudly when the text does not match. Read only the range you need (`offset`/`limit`, after a Grep for the line),
   then Edit; that is enough for Edit and keeps "Read once". No `python - <<` or `sed -i` rewrites of a file for one

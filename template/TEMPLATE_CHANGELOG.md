@@ -58,6 +58,29 @@ ticket to `released vX.YY`.
 
 ## Unreleased
 
+## v3.21 (2026-12-02)
+
+Minor. An optional Play Mode gate, enforced by a hook, and every Play Mode step in the docs and skills made to
+follow it. A CG01 session ran `playmode.mjs` seven times on a UI rebuild although its studio rules required the
+user's go-ahead: the `ui-demo` skill and the core docs still named Play Mode steps without that condition.
+
+- `.claude/hooks/playmode-gate.mjs` and `.sh` (PreToolUse, Bash and PowerShell): off unless `.claude/playmode-gate`
+  exists; then `playmode.mjs` (not `--help`) is refused without `production/session-state/playmode-ok` younger than
+  6 h in the main checkout, written after the user's yes. Worktrees use the main checkout's approval.
+- `CLAUDE.md`: new "Play Mode gate" bullet (every Play Mode step means "when allowed"; otherwise compile, EditMode
+  tests, `ui-check`, scripts, "Needs Play Mode", evidence `NOT RUN: Play Mode not allowed`, not blocking). Autonomy:
+  S and M checks use `ui-check` images; "Do and check", "Tries", "Batch before Play Mode" and "Audits" follow the
+  gate.
+- `.claude/docs/autonomy.md`, `task-report.md`, `coding-standards.md` (screenshot = `ui-check` image or an allowed
+  Play Mode image; motion evidence may be `NOT RUN`), `run-and-observe.md`: the same.
+- Skills: `ui-demo` (Play Mode only when allowed; a screen built only by code is built as a scene or prefab
+  instead), `run-goal`, `vfx` (filmstrip only when allowed), `dev-story`, `story-done`, `ui-resolution-check`
+  (asking for the skill is the go-ahead).
+- **Port:** `sync-template.sh` copies the hook, `settings.json`, the docs and the skills. Merge into the game's
+  `CLAUDE.md` by hand: the "Play Mode gate" bullet before "Play Mode", and the Autonomy lines "Size the task first",
+  "Do and check the work yourself", "Tries", "Batch before Play Mode" and "Audits in two passes". Restart sessions
+  so the new hook loads.
+
 ## v3.20 (2026-12-02)
 
 Minor. Progress and loading bars use Image fill, not scale or 9-slice width.

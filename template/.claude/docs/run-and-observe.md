@@ -5,6 +5,11 @@ player can see. Used by `/dev-story` (Phase 6) and `/story-done` (Phase 3).
 **A parse check is not a run, and a story nobody looked at does not close.**
 This file explains how to look.
 
+**Play Mode gate.** In a Unity game, look first with `node Tools/ui-check.mjs` (Edit Mode); a run in the Editor
+(`playmode.mjs`) or of a built player follows `CLAUDE.md`, "Play Mode gate": with the gate on, only after the
+user's yes. Without it the result line is `Run result: NOT RUN: Play Mode not allowed`, with the `ui-check` image
+as evidence and a "Needs Play Mode" line; that result does not block the story.
+
 `.claude/docs/coding-standards.md` is the authority for *what* evidence a story
 needs. This file is the procedure for *producing* the visual half of it.
 
