@@ -58,6 +58,28 @@ ticket to `released vX.YY`.
 
 ## Unreleased
 
+## v3.22 (2026-12-02)
+
+Minor. Less always-loaded text: `CLAUDE.md` and its imports are read on every turn of every game session, so the
+long manuals move to docs read on demand. No rule changes meaning; each one keeps a short form in `CLAUDE.md`.
+
+- `CLAUDE.md`: 264 to about 185 lines. Moved out: the task tracker rules (`.claude/docs/tracker.md`), the
+  `ui-check` and `playmode.mjs` manuals (`.claude/docs/editor-checks.md`), the port procedure and template requests
+  (`.claude/docs/template-updates.md`). "Autonomy" and "Autonomous runs" cut to their essentials
+  (`autonomy.md` keeps them in full). "Project Structure" and "Coding Standards" are short summaries instead of
+  `@` imports of `directory-structure.md` (51 lines) and `coding-standards.md` (105 lines), which are now read on
+  demand.
+- `.claude/docs/coordination-rules.md`: Model Tier, Subagents vs Agent Teams and the parallel protocol moved to
+  `.claude/docs/subagents.md`; a five-line summary stays. 88 to 53 lines.
+- Section names cited elsewhere ("Autonomy", "Autonomous runs", "Play Mode gate", "Task tracker", "UI is scenes,
+  then popups", "UI on one screen", "One Editor per game", "Template updates", "Art style", "Helpers in
+  .claude/scripts/") all remain.
+- **Port:** `sync-template.sh` copies the docs. `CLAUDE.md` is game-owned: take the template's text for the
+  sections "Studio template" (the "Template updates", "Task tracker", "UI is scenes, then popups", "Play Mode gate"
+  and "Play Mode" bullets), "Project Structure", "Autonomy", "Autonomous runs" and "Coding Standards", and keep the
+  game's own lines (Technology Stack values, game-only bullets). Check that no game-only rule was in the removed
+  text; if one was, keep it as a short bullet.
+
 ## v3.21 (2026-12-02)
 
 Minor. An optional Play Mode gate, enforced by a hook, and every Play Mode step in the docs and skills made to
