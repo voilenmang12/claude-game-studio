@@ -71,6 +71,25 @@ Pixel games keep every position and size a multiple of S, so art pixels line up.
   (section 2) in every popup.
 - **Icon buttons** (settings, menu) are a separate round or square sprite family with one size, used outside popups.
 
+### Progress and loading bars
+
+A bar shows its value with **Image fill**, never with scale or 9-slice width.
+- **Two images, one size.** The frame (the track with its outline) and the progress (the fill with its own rim)
+  are exported at the same standard size, pixel for pixel, so the progress lies exactly on the frame. Both come
+  from the same canvas size (Pixelorama) or the same job size (Asset Studio, raster). They are never made at
+  different sizes and lined up by hand.
+- **Hierarchy:** `Bar` (frame Image, Simple, Preserve Aspect off) → `Fill` (progress Image) as its child, with
+  RectTransform anchors stretched to full rect (min 0,0, max 1,1, all offsets 0). A label or icon goes above `Fill`
+  as another child.
+- **Fill Image:** Image Type `Filled`, Fill Method `Horizontal`, Fill Origin `Left` (a vertical bar: `Vertical`,
+  `Bottom`). Code sets only `fillAmount` (0 to 1), tweened if it animates. It never changes `localScale`,
+  `sizeDelta` or anchors, and the fill is never a `Sliced` Image that grows in width.
+- **Size:** the `Bar` RectTransform is the export size × S (UIPrompting.md, section 2) or a whole multiple of it.
+  It is not stretched to another aspect, because a Simple sprite cannot keep its rim. A bar of another length
+  is a new pair of images at that length.
+- A Unity `Slider` used as a bar follows the same rule: its Fill is the Filled progress Image at full rect, and the
+  Fill Area has no padding.
+
 ## 4. Contrast rules
 
 Every layer above sits visibly above the one below. Measured with CIELAB L* (lightness, 0 to 100) on the sprite's
@@ -130,6 +149,8 @@ script reads colors from. A role added there (for example `danger`) becomes one 
 - [ ] Title on the top edge; Close on the top-right corner when the popup can be dismissed.
 - [ ] The project's popup check passes, if it has one.
 - [ ] Buttons from the shared set at the large or small size; role colors match their function in other popups.
+- [ ] Bars: frame and progress images at the same size, progress a full-rect child with `Filled`, driven by
+      `fillAmount` (section 3, "Progress and loading bars").
 - [ ] Text colors from the profile; `ui-kit-check.py --text` passes for each text color on its surface.
 - [ ] It is a prefab of its own, edited and checked as a prefab: `node Tools/ui-check.mjs "<Popup Name>"` passes on the
       standard 16:9 screen. Play Mode (`playmode.mjs ... "popup=audit"`) only in a long audit, after that.
