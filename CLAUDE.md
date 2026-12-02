@@ -10,7 +10,8 @@ workspace work: a new game, template upkeep, comparing games, triaging template 
 - Reply in the user's language, and write everything meant for the user in it (closing messages, recaps, questions,
   captions, task reports). Everything else in the repos is English (code, docs, commits).
 - Do the work: run the scripts and the Unity CLI yourself. Ask only for decisions, approval of destructive actions,
-  and what only a human can do (store uploads, payments, sign-ins); Claude runs Play Mode itself.
+  and what only a human can do (store uploads, payments, sign-ins). Play Mode in a game follows its "Play Mode gate"
+  (`template/CLAUDE.md`).
 - **One task, one branch, closed without asking** (`docs/git-rules.md`, section 2), in the workspace, `local/` and
   `local/project/` as in games: never ask "commit?", "push?" or "delete the branch?"; the closing message names
   the merge commit; no undo instructions (git is the history; the user asks when they want to undo). A commit the hook refuses stops the task and goes to

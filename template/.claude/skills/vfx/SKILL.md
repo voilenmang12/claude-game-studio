@@ -15,7 +15,8 @@ effect at `size = 4`, and changing the radius in the skill config resizes the ef
 
 Read `references/recipes.md` before step 3 (module settings, materials, layer recipes, budgets, pixel-art rules).
 
-**Size:** one new effect is **M** (spec, prefab, probe, one Play Mode run with a filmstrip, report). A texture only,
+**Size:** one new effect is **M** (spec, prefab, probe, report; the Play Mode filmstrip of step 6 only when Play
+Mode is allowed, `CLAUDE.md`, "Play Mode gate"). A texture only,
 a color or timing fix, or a resize is **S**. A set of effects for a feature is **L**: run steps 1 and 2 for the whole
 set first, then 3 to 7 per effect. Say the size in one line. The task needs the Editor from step 4 on: do steps 1 to
 3 first, commit, then take the Editor (`CLAUDE.md`, "One Editor per game").
@@ -128,6 +129,8 @@ a probe result. Shrink with start size, shape radius, speed or lifetime, never w
 - Add the prefab reference and the size formula to the gameplay code or config that owns the event (a
   `VfxEffect` field on the skill or ability data, `VfxPool.Play(prefab, position, size, tint)` on the event,
   `VfxPool.Prewarm` while loading for frequent effects). The size comes from config, as the spec says.
+- With the Play Mode gate on and no go-ahead, stop after the wiring, a compile and the probe: list the filmstrip
+  under "Needs Play Mode" and report. Otherwise:
 - One Play Mode run (`node Tools/playmode.mjs`) in the scene where the event happens: trigger the real event once
   to see it wired, then take a **filmstrip**: the smallest, normal and largest size side by side, each frozen at
   the beats (for example 0.03 s, the peak, the end), a `snap:` per beat, into `production/qa/evidence/vfx-<id>/`.

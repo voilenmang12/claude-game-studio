@@ -114,6 +114,13 @@ The studio's own rules for every game (platform, build, SDKs, plugins). They com
   their frame, overlaps). It runs in the open Editor, or in batch mode when none has the project open. Run it on
   every prefab and scene a UI task touches, and fix until it passes. A new popup is a new prefab built to the
   standard, not a panel added to a scene.
+- **Play Mode gate.** When `.claude/playmode-gate` exists (a studio turns it on), Play Mode in any form
+  (`playmode.mjs`, its `audit`, a Play Mode screenshot, a filmstrip, an Editor balance loop) runs only after the
+  user says yes in chat for that task or batch; the `playmode-gate` hook refuses it otherwise
+  (`.claude/studio-rules.md` says how the go-ahead is recorded). Every Play Mode step in this file, the docs and
+  the skills means "when allowed". Not allowed: check with compile, EditMode tests, `ui-check.mjs` and scripts,
+  use the `ui-check` image as the screenshot, and list what only Play Mode can show under **"Needs Play Mode"**;
+  evidence reads `NOT RUN: Play Mode not allowed` and does not block a story or a merge. Compile is never skipped.
 - **Play Mode.** Claude runs it with `node Tools/playmode.mjs`, one command per check: it refreshes and recompiles,
   enters Play Mode once from the first build scene, confirms frames advance, runs the steps (`click:<button name,
   path or @label>`, `show:`/`hide:` a panel, `scene:`, `waitfor:`, `wait:`, `eval:<C#>`), saves `<name>.png`
@@ -187,14 +194,15 @@ branch, or a `try/` branch.** The short form, which always applies:
   Log), continue. No AskUserQuestion, except the skills exempt in `automation-modes.md`. Agents in `.claude/agents/`
   never ask. Never ask again what this session or the decision log already answered.
 - **Size the task first** (say it in one line) and check only what the size needs. **S** (an icon, a color, a text,
-  one value, a small UI fix, a one-file bug): recompile, one "after" screenshot, a test for a logic bug, reported in
-  2-3 sentences with the image, about 15 tool calls. **M** (a feature, several screens, an asset set): touched tests,
-  one screenshot per touched screen, `task-report.md`. **L** (a goal, a rework, an audit): full checks, full report.
+  one value, a small UI fix, a one-file bug): recompile, one "after" image (`ui-check`), a test for a logic bug,
+  reported in 2-3 sentences with the image, about 15 tool calls. **M** (a feature, several screens, an asset set):
+  recompile, touched tests, one `ui-check` image per touched screen, `task-report.md`. **L** (a goal, a rework, an audit): full checks, full report.
   A task that grows moves up one size and says so.
 - **Stay in scope:** nothing next to the request; what you notice goes on one line under "Left".
 - **UI on one screen:** the standard 16:9 landscape (portrait game: 9:16), screenshots `--size 1280x720`; other
   sizes only through `/ui-resolution-check` when the user asks.
-- **Do and check the work yourself:** edits, tests, builds, Play Mode, judging screenshots against the criteria.
+- **Do and check the work yourself:** edits, compile, tests, `ui-check`, builds, judging the images against the
+  criteria; Play Mode by the gate above.
 - **One task, one branch:** `task/<slug>` (or `story/<id>`, `fix/<what>`) from an up-to-date `main`. The managing
   chat (the session the user talks to) reviews and merges each task with `node Tools/editor-lock.mjs merge`
   (`--no-ff`, push, branch and worktree deleted); a task session it started never merges, it reports; a session
@@ -207,7 +215,7 @@ branch, or a `try/` branch.** The short form, which always applies:
   BUSY: tell the managing chat and wait for its go, never poll. Full flow: `autonomy.md`, "One Editor per game".
 - **Small follow-ups stay in this session:** on this session's open task branch if there is one; never on `main`
   "quickly" first, never from another checkout (order: `autonomy.md`, "Small follow-ups").
-- **Tries:** `try/<slug>` with a before and an after screenshot, left unmerged until the user says keep or drop.
+- **Tries:** `try/<slug>` with a before and an after image (`ui-check`, or Play Mode when allowed), left unmerged until the user says keep or drop.
 - **Never alone:** spend money, publish (store, portal, public repo, `vercel --prod`), change accounts or
   credentials, delete outside this repo: list under "Needs you" and carry on.
 - **Report by size** (`.claude/docs/task-report.md`), M and L as a file sent with `SendUserFile`.
@@ -222,8 +230,9 @@ Details in `.claude/docs/autonomy.md`, "Autonomous runs" and "Session economy".
 - **Read once:** each file once per task, trust your own edits, Grep a big doc's heading and read that range; wide
   searches go to a subagent. After a compaction read `goal.md` and `active.md`, not the history.
 - **No polling:** anything over about two minutes runs as one background command; check once after a batch.
-- **Batch before Play Mode:** make every edit of an item, then one Play Mode run (each run costs 45-160 s).
-- **Audits in two passes:** find (one sweep, ranked findings), then fix (one goal item each); one Play Mode per sweep.
+- **Batch before Play Mode:** when it is allowed, make every edit of an item, then one run (each costs 45-160 s).
+- **Audits in two passes:** find (one sweep, ranked findings), then fix (one goal item each); the sweep uses
+  `ui-check --all` and scripts, and one Play Mode run only when allowed.
 - **Edit with the Edit tool** after reading only the needed range; it keeps CRLF. No `sed -i` or `python - <<`
   rewrites for a few changes.
 - **Retry cap:** the same failure after three different fixes: mark it `[~]`, move on, report it.

@@ -10,13 +10,15 @@
 - Commits must reference the relevant design document or task ID
 - **Commit messages**: Use Conventional Commits format — `feat:`, `fix:`, `chore:`, `docs:`, `test:`, `refactor:`. Reference the story or task ID in the body (e.g., `Story: EPIC-001-S02`).
 - **Verification-driven development**: Write tests first when adding gameplay systems.
-  For UI changes, verify with screenshots. Compare expected output to actual output
+  For UI changes, verify with a `ui-check` image. Compare expected output to actual output
   before marking work complete. Every implementation should have a way to prove it works.
 - **A parse check is not a run.** Every story that changes something
-  player-observable is launched and observed before it closes, and the
-  observation is a retained screenshot in `production/qa/evidence/`. Procedure
-  per engine: `.claude/docs/run-and-observe.md`. Not waived at
-  `qa.level: minimal` — tests are, the look is not.
+  player-observable is compiled and observed before it closes, and the
+  observation is a retained image in `production/qa/evidence/`: `ui-check` in
+  Edit Mode, or a run (`.claude/docs/run-and-observe.md`) when Play Mode is
+  allowed (`CLAUDE.md`, "Play Mode gate"). With the gate on and no go-ahead, the
+  evidence is the `ui-check` image plus `NOT RUN: Play Mode not allowed` and a
+  "Needs Play Mode" line; that does not block the story.
 
 # Design Document Standards
 
@@ -51,6 +53,11 @@ All stories must have appropriate test evidence before they can be marked Done:
 | **Visual/Feel** (animation, VFX, feel) | Retained screenshot + lead sign-off | `production/qa/evidence/` | BLOCKING |
 | **UI** (menus, HUD, screens) | Retained screenshot of each screen touched | `production/qa/evidence/` | BLOCKING |
 | **Config/Data** (balance tuning) | Smoke check pass | `production/qa/smoke-[date].md` | ADVISORY |
+
+A **screenshot** here is a `ui-check` image (Edit Mode) or, when Play Mode is allowed, a `playmode.mjs` image.
+Motion and feel (an animation, a VFX filmstrip) need Play Mode: with the Play Mode gate on and no go-ahead, the
+evidence is `NOT RUN: Play Mode not allowed` with a "Needs Play Mode" line, and the story is not blocked by it
+(`CLAUDE.md`, "Play Mode gate").
 
 The **Default Gate Level** applies when `testing.strict` is not set in
 `project.yaml`. A project may override it per test type: `testing.strict.logic`,

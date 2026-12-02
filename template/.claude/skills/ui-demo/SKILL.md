@@ -86,7 +86,9 @@ the game: `node Tools/ui-check.mjs "<Popup Name>" --out production/ui/<screen>/d
 `--show <panel>` when the screen is one panel of it). Put its PNG next to the chosen demo's PNG and fix what differs
 (layout, colors, sizes) in the prefab or scene until the audit passes and it matches, or the difference is listed.
 Play Mode (`node Tools/playmode.mjs "<screen>=audit"`) only when the look depends on the running game (text set by
-code, the open animation), once, at the end.
+code, the open animation), once, at the end, and only when Play Mode is allowed (`CLAUDE.md`, "Play Mode gate");
+otherwise list it under "Needs Play Mode". A screen built only by code at runtime cannot be checked in Edit Mode:
+build it as a scene or prefab (`CLAUDE.md`, "UI is scenes, then popups") rather than reach for Play Mode.
 
 ## Report
 The task report (`.claude/docs/task-report.md`, in the user's language): the mockup, both demos (or which was

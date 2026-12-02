@@ -256,7 +256,8 @@ straight into the scene the story touched, capture a screenshot straight into
 without `.md`; `mkdir -p` the folder first), stamp it with
 `bash .claude/scripts/review-receipts.sh hash <each changed file> > production/qa/evidence/[story-slug]/stamp.txt`,
 then open the image and compare it with the criteria. Not waived at `qa.level:
-minimal`. Report exactly one line, plain text starting `Run result:` (no bold:
+minimal`. Unity: the image comes from `ui-check`, or from `playmode.mjs` only when Play Mode is allowed
+(`CLAUDE.md`, "Play Mode gate"); otherwise `Run result: NOT RUN: Play Mode not allowed`, which does not block. Report exactly one line, plain text starting `Run result:` (no bold:
 `/story-done` reads it as written):
 
 - `Run result: OBSERVED — <what was on screen>` with the retained path;
