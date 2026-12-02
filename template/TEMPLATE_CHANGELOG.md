@@ -58,6 +58,15 @@ ticket to `released vX.YY`.
 
 ## Unreleased
 
+## v3.19 (2026-12-02)
+
+Minor. Reports stop repeating how to undo a merge: git keeps the history, and the user asks when they want to
+undo.
+
+- `.claude/docs/task-report.md`: no undo line in the S closing message or under "Commits".
+- Workspace `CLAUDE.md` (no port): the closing message names the merge commit, without undo instructions.
+- **Port:** copy `task-report.md` (`sync-template.sh` does); no other step.
+
 ## v3.18 (2026-12-02)
 
 Minor. Rules for running several sessions at once, from a CG01 limit reset that cost a third of a 5-hour window
