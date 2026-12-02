@@ -58,6 +58,17 @@ ticket to `released vX.YY`.
 
 ## Unreleased
 
+## v3.20 (2026-12-02)
+
+Minor. Progress and loading bars use Image fill, not scale or 9-slice width.
+
+- `Assets/Integration/UIPopupStandard.md`, section 3, "Progress and loading bars": a frame and a progress image
+  exported at the same standard size; the progress is a full-rect child of the frame, Image Type `Filled`, driven
+  only by `fillAmount`; no scaled or Sliced fill; a new length is a new pair. A checklist line in section 7.
+- `Assets/Integration/UIPrompting.md`: bars leave the 9-slice rows (section 4 and the section 5 table).
+- **Port:** copy both files (`sync-template.sh` does). Bars already built with a scaled or Sliced fill are
+  changed when the game next works on that UI; no migration step.
+
 ## v3.19 (2026-12-02)
 
 Minor. Reports stop repeating how to undo a merge: git keeps the history, and the user asks when they want to

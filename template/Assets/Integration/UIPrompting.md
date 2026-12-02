@@ -84,7 +84,8 @@ rejects a frame whose center or straight edges are not fully opaque.
 
 | Need | Rule |
 |---|---|
-| Rectangular panel, button or bar | Square source, then 9-slice |
+| Rectangular panel or button | Square source, then 9-slice |
+| Progress or loading bar | Not 9-slice: a frame and a progress image at the bar's own size, the same for both (`UIPopupStandard.md`, "Progress and loading bars") |
 | Full-screen or opaque background | Not an Asset Studio job. Use a flat palette color or a separate background asset |
 | Seamless tile or pattern | Not an Asset Studio job: the clear edge breaks tiling |
 | Logo or anything with words | Set the words in TextMesh Pro. Only a wordless emblem can be a job |
@@ -101,8 +102,8 @@ rejects a frame whose center or straight edges are not fully opaque.
 | Panel, card, popup frame, bg | 64 | 12–16 | 5–8 | Sliced | Stretch |
 | Button | 32 | 8 | 4–6 | Sliced + Color Tint | Stretch |
 | Slot or cell frame | 32 | 8 | 4–6 | Sliced | Stretch |
-| Bar track | 32 | 8 | 3–4 | Sliced | Stretch |
-| Bar fill | None | None | None | Flat color, scaled or Filled | Stretch |
+| Bar frame | the bar's export size | None | 3–4 | Simple | export size × S |
+| Bar progress | same size as the frame | None | 3–4 | Filled, Horizontal, `fillAmount` | full rect, child of the frame |
 | Small icon (stat, status) | hint 24 | None | 6–8 | Simple, Preserve Aspect | export size × S |
 | Main icon (currency, reward) | hint 32 | None | 8–12 | Simple, Preserve Aspect | export size × S |
 | Emblem or badge | hint 64 | None | 12–16 | Simple, Preserve Aspect | export size × S |
