@@ -58,6 +58,19 @@ ticket to `released vX.YY`.
 
 ## Unreleased
 
+## v3.18 (2026-12-02)
+
+Minor. Rules for running several sessions at once, from a CG01 limit reset that cost a third of a 5-hour window
+in four minutes.
+
+- `.claude/docs/autonomy.md`, "Several sessions (the managing chat)": wake one task session at a time, no FYI or
+  "done" messages between sessions, archive merged sessions, compact a big idle session before resuming it, and a
+  model per task session (`haiku` read-only, `sonnet` S and most M, the session model for design and judgment),
+  also for subagents.
+- `CLAUDE.md`, "Autonomous runs": one bullet pointing to it.
+- **Port:** copy `autonomy.md` (`sync-template.sh` does); add the "Several sessions" bullet to the game's
+  `CLAUDE.md` by hand, before "One task per session".
+
 ## v3.17 (2026-12-01)
 
 Minor. Claude Code 2.1.309 to 2.1.333 checked for what helps the studio; only opt-in notes, no setting changed.

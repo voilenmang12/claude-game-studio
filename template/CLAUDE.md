@@ -227,6 +227,10 @@ Details in `.claude/docs/autonomy.md`, "Autonomous runs" and "Session economy".
 - **Edit with the Edit tool** after reading only the needed range; it keeps CRLF. No `sed -i` or `python - <<`
   rewrites for a few changes.
 - **Retry cap:** the same failure after three different fixes: mark it `[~]`, move on, report it.
+- **Several sessions:** the managing chat wakes one task session at a time and never sends "resume" to all. It
+  archives a session once its task is merged, and starts each task session on the cheapest model that fits
+  (`haiku` read-only, `sonnet` S and most M, the session model for design and judgment). Details: `autonomy.md`,
+  "Several sessions".
 - **One task per session.** A new task starts a new session (context grows from about 110k to 250-360k tokens a
   turn in a long one); before ending, update `active.md`.
 

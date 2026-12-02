@@ -148,6 +148,35 @@ session), and a long session grows to 250-360k tokens a turn.
 - **Not used:** `permissions.blockWritesOutsideWorkingDirectories` (2.1.314) would back up the project boundary, but
   it also turns off `EnterWorktree` and `ExitWorktree`, which the task flow needs; `project-boundary.sh` keeps
   that job.
+
+### Several sessions (the managing chat)
+
+Measured on CG01, 2026-12-02: when the 5-hour limit reset, the managing chat sent "resume" to its task sessions and
+the finished ones answered "already merged". Four sessions woke at once on a cold cache: 45 calls in 4 minutes,
+1.3M tokens of cache rewritten (one session held 530k of context), about a third of a Pro 5-hour window before the
+user did anything. The day before, one task session made 304 calls and read 104M cached tokens.
+- **Wake one session at a time.** After a limit reset or a long pause, never message every task session to
+  resume. Resume the one task that matters next. Leave the rest idle until their turn.
+- **Messages cost a turn.** Each message to a session makes that session re-read its whole context. Send a task
+  session only what it needs to act on: a go, a fix, a merge result it depends on. Never send an FYI. A finished
+  session does not answer with a "done" note, because its report already said so.
+- **Archive a task session once it is merged** (`archive_session`, when the user allows archiving). A live
+  finished session can still be woken and re-cached.
+- **Compact before resuming a big session.** A session over about 200k tokens of context that was idle for more
+  than an hour pays the whole context again as cache writes on its next turn. `/compact` it first, or hand over
+  through `active.md` to a new session.
+- **Pick the model per task session.** The managing chat starts each task session (`start_session` `model`) on
+  the cheapest model that does the task well, says which in one line, and moves the task up one model if the
+  session fails the task twice:
+
+  | Model | Tasks |
+  |---|---|
+  | `haiku` | Read-only work: search, list, count, collect a report, check that files exist, run a script and summarize it |
+  | `sonnet` | S and most M tasks: a bug fix with a clear cause, a value or data change, a balance or simulation script, a port, mechanical edits across files, tests for written rules, an asset job batch, a build |
+  | `opus` (session model) | Design and judgment: a new system or architecture, a UI or art direction call, a root cause that is not known yet, a review before merge, the managing chat itself |
+
+  The same rule holds for subagents (the `Agent` tool's `model`): `haiku` for searches and summaries, `sonnet` for
+  bounded edits, the session's model only for design work.
 - **Keep always-loaded files short.** Files imported by `CLAUDE.md` (`@...`) are read on every turn: history,
   sources and long examples go to files read on demand (as `docs/engine-reference/unity/release-history.md` and
   this file).
