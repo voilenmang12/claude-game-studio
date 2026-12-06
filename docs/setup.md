@@ -83,7 +83,9 @@ per task and per flow. Run needs the `claude` CLI signed in (`claude`, then `/lo
 
 **Claude deploys, runs and updates it:**
 - Run: `bash studio-setup.sh` shows whether it answers; `--tracker-start` starts it. One server per data directory:
-  never start a second one, and never write `.local/` by hand (API or CLI only).
+  never start a second one, and never write `.local/` by hand (API or CLI only). Always start it through
+  `start-tracker.ps1` (or `--tracker-start`), never `npm start` or `Start-Process` from a session: the script starts
+  the server outside the caller's process tree, so it outlives the Claude session that started it.
 - Data: everything is in `project-task-tracking/.local/` (ignored by its repo, never committed). Copy that folder
   before an update or a move; `workspace.backup.json` is the snapshot before the last write.
 - Update: stop the server (the process on port 5173), copy `.local/`, `git pull --ff-only`, `npm ci`,
