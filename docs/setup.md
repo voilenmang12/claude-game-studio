@@ -64,8 +64,10 @@ made by Codex ImageGen. A game chooses per project or per job: `template/Assets/
 (`http://127.0.0.1:5173`, loopback only) where the user and the agents share each game's design document, task tree
 and progress. `--tracker [dir]` clones it (default: `project-task-tracking/` in the workspace root, its own repo,
 ignored by the workspace repo), runs `npm ci` and `npm run build`, installs its skill `nhanh-project-tracking` into
-`~/.claude/skills/` and writes `trackerDir`. `--tracker-start` (Windows) puts `project-task-tracking.cmd` in your
-Startup folder, which runs `tools/tracker/start-tracker.ps1`, and starts the server now.
+`~/.claude/skills/` and writes `trackerDir`. `--tracker-start` (Windows) registers the scheduled task
+`Nhanh tracker at logon`, which runs `tools/tracker/start-tracker.ps1 -Serve` at sign-in: it starts the server and
+starts it again whenever it stops (Task Scheduler restarts the task after repeated crashes). It replaces the old
+`project-task-tracking.cmd` Startup item, which it moves to `_to_delete/`, and starts the server now.
 
 A game is tracked when `tracker.project_id` in its `project.yaml` names a project of the tracker (`tracker.actor`
 is the label its sessions write as, for example `claude-cg01`); `template/CLAUDE.md`, "Task tracker", says what a
@@ -85,7 +87,8 @@ per task and per flow. Run needs the `claude` CLI signed in (`claude`, then `/lo
 - Run: `bash studio-setup.sh` shows whether it answers; `--tracker-start` starts it. One server per data directory:
   never start a second one, and never write `.local/` by hand (API or CLI only). Always start it through
   `start-tracker.ps1` (or `--tracker-start`), never `npm start` or `Start-Process` from a session: the script starts
-  the server outside the caller's process tree, so it outlives the Claude session that started it.
+  the scheduled task (or, without it, a detached server), so the server outlives the Claude session that asked for
+  it. `.local/windows-logon.log` records each start and each exit with its exit code.
 - Data: everything is in `project-task-tracking/.local/` (ignored by its repo, never committed). Copy that folder
   before an update or a move; `workspace.backup.json` is the snapshot before the last write.
 - Update: stop the server (the process on port 5173), copy `.local/`, `git pull --ff-only`, `npm ci`,

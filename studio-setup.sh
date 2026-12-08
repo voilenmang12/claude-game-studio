@@ -58,6 +58,8 @@ autostart_on() {
 trk_dir() { local d; d="$(cfg trackerDir)"; echo "${d:-$ROOT/project-task-tracking}"; }
 trk_api() { local a; a="$(cfg trackerApi)"; echo "${a:-${NHANH_URL:-http://127.0.0.1:5173}}"; }
 trk_startup_cmd() { echo "${APPDATA:-}/Microsoft/Windows/Start Menu/Programs/Startup/project-task-tracking.cmd"; }
+TRK_TASK='Nhanh tracker at logon'
+trk_task_on() { schtasks //Query //TN "$TRK_TASK" >/dev/null 2>&1; }
 trk_health() { curl -s -m 3 "$(trk_api)/api/health" 2>/dev/null; }
 trk_skill() { echo "$HOME/.claude/skills/nhanh-project-tracking"; }
 
@@ -165,7 +167,7 @@ check_tracker() {
   if trk_health | grep -q 'nhanh-local'; then ok tracker "running at $(trk_api)"
   else need tracker "not running at $(trk_api)" "bash studio-setup.sh --tracker-start"; fi
   if [ $WINDOWS -eq 1 ]; then
-    [ -f "$(trk_startup_cmd)" ] && ok tracker "starts at sign-in" || need tracker "does not start at sign-in" "bash studio-setup.sh --tracker-start"
+    trk_task_on && ok tracker "starts at sign-in, restarts when it stops" || need tracker "does not start at sign-in" "bash studio-setup.sh --tracker-start"
   fi
 }
 
@@ -292,10 +294,12 @@ tracker_start() {
   local d; d="$(trk_dir)"; [ -f "$d/server/index.js" ] || die "the tracker is not set up: --tracker"
   [ $WINDOWS -eq 1 ] || die "on this OS, start it yourself: cd \"$d\" && npm start"
   local ps1 wd; ps1="$(cygpath -w "$ROOT/tools/tracker/start-tracker.ps1")"; wd="$(cygpath -w "$d")"
-  printf '@echo off
-powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "%s" -Dir "%s"
-' "$ps1" "$wd" > "$(trk_startup_cmd)"
-  echo "Starts at sign-in: $(trk_startup_cmd)"
+  powershell -NoProfile -ExecutionPolicy Bypass -File "$ps1" -Dir "$wd" -Register || die "could not register the scheduled task"
+  echo "Starts at sign-in and restarts when it stops: scheduled task '$TRK_TASK'"
+  if [ -f "$(trk_startup_cmd)" ]; then
+    # The old Startup item started an unsupervised server; the scheduled task replaces it.
+    mkdir -p "$ROOT/_to_delete" && mv "$(trk_startup_cmd)" "$ROOT/_to_delete/" && echo "Old Startup item moved to _to_delete/."
+  fi
   if trk_health | grep -q 'nhanh-local'; then echo "Tracker already running at $(trk_api)."; return; fi
   powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "$ps1" -Dir "$wd" >/dev/null 2>&1
   for _ in $(seq 1 20); do trk_health | grep -q 'nhanh-local' && { echo "Tracker running at $(trk_api)."; return; }; sleep 1; done
