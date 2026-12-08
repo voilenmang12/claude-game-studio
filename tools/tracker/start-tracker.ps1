@@ -74,6 +74,7 @@ try {
             $started = Get-Date
             $server = Start-Process -FilePath $node -ArgumentList 'server/index.js' -WorkingDirectory $Dir -WindowStyle Hidden -PassThru `
                 -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+            $null = $server.Handle # keep the process handle, or ExitCode is empty after WaitForExit
             Write-LaunchLog "Supervisor started tracker (PID $($server.Id), port $Port)."
             $server.WaitForExit()
             $ranFor = [int]((Get-Date) - $started).TotalSeconds
